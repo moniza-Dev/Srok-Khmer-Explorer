@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import type { Place } from '~/types';
+
+withDefaults(defineProps<{ place: Place; showProvince?: boolean }>(), { showProvince: false });
+</script>
+
+<template>
+  <article class="card flex flex-col overflow-hidden">
+    <div class="relative h-36 overflow-hidden bg-forest-700">
+      <SafeImage
+        :src="place.imageUrl"
+        :alt="`${place.name} in Cambodia`"
+        img-class="h-full w-full object-cover"
+      />
+      <span class="badge absolute left-3 top-3 bg-forest-900/80 text-cream">
+        {{ place.category === 'visit' ? 'Place to visit' : 'Fun activity' }}
+      </span>
+    </div>
+
+    <div class="flex flex-1 flex-col p-5">
+      <div class="flex items-start justify-between gap-3">
+        <h3 class="font-sans text-lg font-semibold leading-snug text-forest-800">{{ place.name }}</h3>
+        <span class="badge shrink-0" :class="tierBadgeClasses(place.budgetTier)">
+          {{ budgetTierLabel(place.budgetTier) }}
+        </span>
+      </div>
+
+      <p v-if="showProvince && place.provinceName" class="mt-1 text-xs font-semibold text-clay-500">
+        {{ place.provinceName }}
+      </p>
+
+      <p class="mt-2 line-clamp-3 text-sm leading-6 text-forest-800/70">{{ place.description }}</p>
+
+      <div class="mt-auto flex items-center justify-between gap-3 pt-4 text-sm">
+        <span class="font-semibold text-forest-700">
+          {{ place.entryFeeUsd === 0 ? 'Free entry' : `${formatUsd(place.entryFeeUsd)} entry` }}
+        </span>
+        <NuxtLink
+          v-if="showProvince && place.provinceSlug"
+          :to="`/provinces/${place.provinceSlug}`"
+          class="text-xs font-semibold text-clay-500 hover:text-clay-600"
+        >
+          View province
+        </NuxtLink>
+      </div>
+    </div>
+  </article>
+</template>

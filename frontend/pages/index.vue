@@ -1,0 +1,346 @@
+<script setup lang="ts">
+import type { MapMarker, Province, SearchResults } from '~/types';
+import { isCambodiaProvince, provinceSearchTerm } from '~/utils/cambodiaProvinces';
+
+const config = useRuntimeConfig();
+const apiBase = config.public.apiBase;
+const { openPhrasebook } = usePhrasebook();
+
+const {
+  data: provinces,
+  pending: provincesPending,
+  error: provincesError,
+} = await useFetch<Province[]>(`${apiBase}/provinces`, { key: 'home-provinces' });
+
+const query = ref('');
+const category = ref('');
+const budgetTier = ref('');
+const results = ref<SearchResults | null>(null);
+const searchPending = ref(false);
+const searchError = ref('');
+const searchRan = ref(false);
+
+const searchActive = computed(() => searchRan.value);
+const hasFilters = computed(() => Boolean(query.value.trim() || category.value || budgetTier.value));
+
+const mapMarkers = computed<MapMarker[]>(() =>
+  (provinces.value ?? []).map((province) => ({
+    id: province.id,
+    name: province.name,
+    lat: province.latitude,
+    lng: province.longitude,
+    kind: 'province' as const,
+    href: `/provinces/${province.slug}`,
+    sublabel: province.region,
+  })),
+);
+
+const totalDishes = computed(() =>
+  (provinces.value ?? []).reduce((sum, province) => sum + (province.foodCount ?? 0), 0),
+);
+
+const totalSights = computed(() =>
+  (provinces.value ?? []).reduce(
+    (sum, province) => sum + (province.visitCount ?? 0) + (province.playCount ?? 0),
+    0,
+  ),
+);
+
+const comingSoonProvince = computed(() => {
+  const name = query.value.trim();
+  return isCambodiaProvince(name) ? name : '';
+});
+
+const resultCount = computed(() => {
+  if (!results.value) return 0;
+  return results.value.places.length + results.value.foods.length;
+});
+
+function scrollToId(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function runSearch() {
+  if (!hasFilters.value) {
+    // Nothing typed: just take the visitor to the province cards.
+    scrollToId('provinces');
+    return;
+  }
+
+  searchRan.value = true;
+  searchPending.value = true;
+  searchError.value = '';
+  await nextTick();
+  scrollToId('search-results');
+
+  try {
+    results.value = await $fetch<SearchResults>(`${apiBase}/search`, {
+      query: {
+        q: provinceSearchTerm(query.value) || undefined,
+        category: category.value || undefined,
+        budget_tier: budgetTier.value || undefined,
+      },
+    });
+  } catch (error) {
+    searchError.value = apiErrorMessage(error);
+    results.value = null;
+  } finally {
+    searchPending.value = false;
+  }
+}
+
+function clearSearch() {
+  query.value = '';
+  category.value = '';
+  budgetTier.value = '';
+  results.value = null;
+  searchError.value = '';
+  searchRan.value = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+useSeoMeta({
+  title: 'Srok Khmer Explorer - Places, Activities & Local Food in Cambodia',
+  description:
+    'Plan a Cambodia trip around your budget: explore Siem Reap, Phnom Penh, Kampot, Koh Rong, Battambang and Mondulkiri, discover local dishes with Khmer script, and export an offline PDF itinerary.',
+});
+</script>
+
+<template>
+  <div>
+    <!-- Hero -->
+    <HomeHero
+      v-model:query="query"
+      v-model:category="category"
+      v-model:budget-tier="budgetTier"
+      :provinces="provinces ?? []"
+      @search="runSearch"
+    />
+
+    <!-- Quick facts -->
+    <section class="border-b border-forest-700/10 bg-white">
+      <div class="container-page grid grid-cols-2 gap-6 py-8 text-center sm:grid-cols-4">
+        <div>
+          <p class="font-display text-3xl font-bold text-forest-800">{{ provinces?.length ?? 6 }}</p>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">Provinces</p>
+        </div>
+        <div>
+          <p class="font-display text-3xl font-bold text-forest-800">{{ totalSights || 31 }}</p>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">Sights &amp; activities</p>
+        </div>
+        <div>
+          <p class="font-display text-3xl font-bold text-forest-800">{{ totalDishes || 15 }}</p>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">Local dishes</p>
+        </div>
+        <div>
+          <p class="font-display text-3xl font-bold text-clay-500">4,000 &#6107;</p>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">KHR = 1 USD</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search results -->
+    <section v-if="searchActive" id="search-results" class="scroll-mt-24 py-12 sm:py-16">
+      <div class="container-page">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="eyebrow">Search</p>
+            <h2 class="section-title mt-2">
+              {{ searchPending ? 'Looking around Cambodia...' : `${resultCount} matches` }}
+            </h2>
+          </div>
+          <button type="button" class="btn-outline !py-2 text-xs" @click="clearSearch">Clear search</button>
+        </div>
+
+        <p v-if="searchError" class="mt-6 rounded-2xl bg-clay-50 px-5 py-4 text-sm text-clay-700">
+          {{ searchError }}
+        </p>
+
+        <div v-else-if="searchPending && !results" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div v-for="index in 3" :key="index" class="card h-64 animate-pulse bg-forest-50/60" />
+        </div>
+
+        <div v-else-if="results" class="mt-8 space-y-10">
+          <div v-if="results.places.length > 0">
+            <h3 class="text-sm font-semibold uppercase tracking-[0.16em] text-forest-700/60">
+              Places &amp; activities ({{ results.places.length }})
+            </h3>
+            <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <PlaceCard v-for="place in results.places" :key="place.id" :place="place" show-province />
+            </div>
+          </div>
+
+          <div v-if="results.foods.length > 0">
+            <h3 class="text-sm font-semibold uppercase tracking-[0.16em] text-forest-700/60">
+              Local dishes ({{ results.foods.length }})
+            </h3>
+            <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <FoodCard v-for="food in results.foods" :key="food.id" :food="food" show-province />
+            </div>
+          </div>
+
+          <div
+            v-if="results.places.length === 0 && results.foods.length === 0"
+            class="card px-6 py-14 text-center"
+          >
+            <template v-if="comingSoonProvince && !category && !budgetTier">
+              <p class="font-display text-2xl font-bold text-forest-800">
+                {{ comingSoonProvince }} is coming soon
+              </p>
+              <p class="mx-auto mt-2 max-w-md text-sm text-forest-700/60">
+                We have not added places and food for {{ comingSoonProvince }} yet. Try Siem Reap,
+                Phnom Penh, Kampot &amp; Kep, Koh Rong, Battambang or Mondulkiri.
+              </p>
+            </template>
+            <template v-else>
+              <p class="font-display text-2xl font-bold text-forest-800">Nothing matched yet</p>
+              <p class="mx-auto mt-2 max-w-md text-sm text-forest-700/60">
+                Try a wider budget tier, a different category, or a simpler place name such as "Kampot".
+              </p>
+            </template>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map -->
+    <section id="map" class="scroll-mt-24 py-16 sm:py-20">
+      <div class="container-page grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+        <div>
+          <p class="eyebrow">Interactive map</p>
+          <h2 class="section-title mt-3">
+            {{ provinces?.length ?? 6 }} provinces, one unforgettable country.
+          </h2>
+          <p class="mt-4 text-sm leading-7 text-forest-800/70">
+            Tap a gold pin to open a province. Each page holds the sights worth your time, the
+            activities worth your energy, the dishes worth a detour and the practical tips worth
+            knowing.
+          </p>
+
+          <div class="mt-6 flex flex-wrap gap-2">
+            <NuxtLink
+              v-for="province in provinces ?? []"
+              :key="province.id"
+              :to="`/provinces/${province.slug}`"
+              class="rounded-full border border-forest-700/15 bg-white px-3.5 py-1.5 text-xs font-semibold text-forest-700 transition hover:border-clay-400 hover:text-clay-600"
+            >
+              {{ province.name }}
+            </NuxtLink>
+          </div>
+
+          <div class="mt-7 flex items-center gap-5 text-xs text-forest-700/60">
+            <span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-temple-500" /> Province</span>
+            <span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-forest-500" /> Attraction</span>
+            <span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-clay-500" /> Local dish</span>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden p-2">
+          <CambodiaMap :markers="mapMarkers" height-class="h-[440px]" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Provinces -->
+    <section id="provinces" class="scroll-mt-24 bg-forest-50/60 py-16 sm:py-20">
+      <div class="container-page">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="eyebrow">Featured provinces</p>
+            <h2 class="section-title mt-3">Where will you start?</h2>
+            <p class="mt-3 max-w-xl text-sm leading-6 text-forest-800/70">
+              Temple country, river towns, island beaches and misty highlands - every province
+              includes a curated map, budget tiers and local food.
+            </p>
+          </div>
+          <NuxtLink to="/#map" class="btn-outline !py-2 text-xs">View them on the map</NuxtLink>
+        </div>
+
+        <div v-if="provincesPending" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div v-for="index in 6" :key="index" class="card h-80 animate-pulse bg-white/70" />
+        </div>
+
+        <div v-else-if="provincesError" class="mt-8 card px-6 py-12 text-center">
+          <p class="font-display text-2xl font-bold text-forest-800">The guide is loading its data</p>
+          <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-forest-700/60">
+            Start the API (port 3001) and seed the Oracle database, then refresh this page.
+          </p>
+          <p class="mt-4 rounded-xl bg-clay-50 px-4 py-3 text-xs text-clay-700">
+            {{ apiErrorMessage(provincesError) }}
+          </p>
+        </div>
+
+        <div v-else class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ProvinceCard
+            v-for="province in provinces ?? []"
+            :key="province.id"
+            :province="province"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Budget -->
+    <section id="budget" class="scroll-mt-24 py-16 sm:py-20">
+      <div class="container-page">
+        <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+          <div class="lg:sticky lg:top-28">
+            <p class="eyebrow">Smart budget planner</p>
+            <h2 class="section-title mt-3">Tell us your budget. We will shape the trip.</h2>
+            <p class="mt-4 text-sm leading-7 text-forest-800/70">
+              Enter a total budget and trip length. We calculate a daily USD and riel allowance,
+              classify your travel style, split the money 40/35/25 and pull real places, activities
+              and dishes that fit.
+            </p>
+            <ul class="mt-5 space-y-2 text-sm text-forest-700/70">
+              <li class="flex gap-2"><span class="text-clay-500">-</span> Hotel reserve handled per tier</li>
+              <li class="flex gap-2"><span class="text-clay-500">-</span> 1 USD = 4,000 KHR at a glance</li>
+              <li class="flex gap-2"><span class="text-clay-500">-</span> Save the plan, export it as a PDF</li>
+            </ul>
+          </div>
+
+          <BudgetCalculator compact />
+        </div>
+      </div>
+    </section>
+
+    <!-- Phrasebook teaser -->
+    <section class="pb-16 sm:pb-20">
+      <div class="container-page">
+        <div class="relative overflow-hidden rounded-3xl bg-forest-800 px-6 py-10 text-cream sm:px-10 lg:px-14">
+          <div class="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-temple-500/15 blur-2xl" aria-hidden="true" />
+          <div class="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+            <div>
+              <p class="eyebrow !text-temple-300">Eat like a local</p>
+              <h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">
+                "ឆ្ងាញ់ណាស់" means delicious. Use it a lot.
+              </h2>
+              <p class="mt-4 max-w-xl text-sm leading-7 text-cream/70">
+                Open the show-to-vendor phrasebook for Khmer script, English and a pronunciation
+                guide - no spicy, no MSG, one more plate, the bill, and the polite basics.
+              </p>
+              <div class="mt-6 flex flex-wrap gap-3">
+                <button type="button" class="btn-gold" @click="openPhrasebook">Open the phrasebook</button>
+                <NuxtLink to="/#provinces" class="btn !border !border-white/20 !text-cream hover:!bg-white/10">
+                  Browse must-eat dishes
+                </NuxtLink>
+              </div>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+              <div v-for="phrase in [
+                { km: 'សូមមិនហឹរ', en: 'Not spicy, please', ph: 'som min heur' },
+                { km: 'សូមមួយទៀត', en: 'One more, please', ph: 'som muoy tiet' },
+                { km: 'សូមគិតលុយ', en: 'The bill, please', ph: 'som kit luy' },
+              ]" :key="phrase.km" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                <p class="font-khmer text-xl text-temple-200">{{ phrase.km }}</p>
+                <p class="mt-1 text-xs font-semibold text-cream/80">{{ phrase.en }}</p>
+                <p class="text-[11px] italic text-cream/45">{{ phrase.ph }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
