@@ -9,31 +9,15 @@ const query = defineModel<string>('query', { default: '' });
 const category = defineModel<string>('category', { default: '' });
 const budgetTier = defineModel<string>('budgetTier', { default: '' });
 
-const ORDER = [
+// Only the provinces with a real photo appear in the hero, in this order.
+// Add a slug here once you have added a photo for that province.
+const HERO_SLUGS = [
   'siem-reap',
   'phnom-penh',
   'kampot-kep',
   'koh-rong',
   'battambang',
   'mondulkiri',
-  'kampong-cham',
-  'tboung-khmum',
-  'kratie',
-  'stung-treng',
-  'ratanakiri',
-  'kampong-thom',
-  'preah-vihear',
-  'oddar-meanchey',
-  'banteay-meanchey',
-  'pursat',
-  'pailin',
-  'kampong-chhnang',
-  'kampong-speu',
-  'koh-kong',
-  'kandal',
-  'takeo',
-  'prey-veng',
-  'svay-rieng',
 ];
 
 const HEADLINES: Record<string, [string, string]> = {
@@ -78,15 +62,12 @@ function onWhereInput(event: Event) {
 // Provinces we have no guide content for yet are tagged in the list.
 function hasGuide(name: string): boolean {
   const term = provinceSearchTerm(name).toLowerCase();
-  return slides.value.some((province) => province.name.toLowerCase().includes(term));
+  return props.provinces.some((province) => province.name.toLowerCase().includes(term));
 }
 
-function rank(slug: string): number {
-  const index = ORDER.indexOf(slug);
-  return index === -1 ? ORDER.length : index;
-}
-
-const slides = computed(() => [...props.provinces].sort((a, b) => rank(a.slug) - rank(b.slug)));
+const slides = computed(() =>
+  HERO_SLUGS.flatMap((slug) => props.provinces.filter((province) => province.slug === slug)),
+);
 const total = computed(() => slides.value.length);
 
 // `cursor` only ever counts up/down (it never wraps), so each lap around the list gives the
