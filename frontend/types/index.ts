@@ -39,6 +39,7 @@ export interface Place {
   provinceSlug?: string;
   name: string;
   category: PlaceCategory;
+  popularity: 'famous' | 'hidden';
   description: string;
   entryFeeUsd: number;
   budgetTier: BudgetTier;

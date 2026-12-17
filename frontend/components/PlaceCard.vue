@@ -15,6 +15,12 @@ withDefaults(defineProps<{ place: Place; showProvince?: boolean }>(), { showProv
       <span class="badge absolute left-3 top-3 bg-forest-900/80 text-cream">
         {{ place.category === 'visit' ? 'Place to visit' : 'Fun activity' }}
       </span>
+      <span
+        class="badge absolute right-3 top-3"
+        :class="place.popularity === 'famous' ? 'bg-amber-300 text-forest-900' : 'bg-cream text-forest-800'"
+      >
+        {{ place.popularity === 'famous' ? '★ Famous' : 'Hidden gem' }}
+      </span>
     </div>
 
     <div class="flex flex-1 flex-col p-5">

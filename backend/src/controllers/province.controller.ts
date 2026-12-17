@@ -61,10 +61,11 @@ export const getProvinceBySlug = asyncHandler(async (req: Request, res: Response
             p.budget_tier AS "budgetTier",
             p.latitude,
             p.longitude,
-            p.image_url AS "imageUrl"
+            p.image_url AS "imageUrl",
+            p.popularity AS "popularity"
      FROM places p
      WHERE p.province_id = :provinceId
-     ORDER BY p.category, p.name`,
+     ORDER BY p.category, p.popularity, p.name`,
     { provinceId: province.id },
   );
 

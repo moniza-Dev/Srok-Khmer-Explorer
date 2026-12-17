@@ -56,7 +56,8 @@ export const searchPlacesAndFoods = asyncHandler(async (req: Request, res: Respo
               p.budget_tier AS "budgetTier",
               p.latitude,
               p.longitude,
-              p.image_url AS "imageUrl"
+              p.image_url AS "imageUrl",
+            p.popularity AS "popularity"
        FROM places p
        JOIN provinces pr ON pr.id = p.province_id
        WHERE ${where.join(' AND ')}
