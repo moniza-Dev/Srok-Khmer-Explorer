@@ -6,10 +6,17 @@ withDefaults(defineProps<{ food: LocalFood; showProvince?: boolean }>(), { showP
 
 <template>
   <article class="card flex flex-col overflow-hidden">
-    <div class="relative overflow-hidden bg-gradient-to-br from-clay-500 via-clay-600 to-forest-800 px-5 py-6 text-cream">
+    <img
+      v-if="food.imageUrl"
+      :src="food.imageUrl"
+      :alt="food.name"
+      class="h-44 w-full object-cover"
+      loading="lazy"
+    />
+    <div class="relative overflow-hidden bg-gradient-to-br from-clay-500 via-clay-600 to-forest-800 px-5 text-cream" :class="food.imageUrl ? 'py-3' : 'py-6'">
       <span class="badge bg-white/15 text-cream">{{ SPICE_LABELS[food.spiceLevel] }}</span>
-      <p class="mt-3 font-khmer text-3xl leading-snug">{{ food.khmerName }}</p>
-      <p class="mt-1 text-xs italic text-cream/75">{{ food.pronunciation }}</p>
+      <p class="font-khmer leading-snug" :class="food.imageUrl ? 'mt-1 text-xl' : 'mt-3 text-3xl'">{{ food.khmerName }}</p>
+      <p class="text-xs italic text-cream/75">{{ food.pronunciation }}</p>
     </div>
 
     <div class="flex flex-1 flex-col p-5">
