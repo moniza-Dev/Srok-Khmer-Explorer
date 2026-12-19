@@ -13,9 +13,19 @@ withDefaults(defineProps<{ food: LocalFood; showProvince?: boolean }>(), { showP
       class="h-44 w-full object-cover"
       loading="lazy"
     />
-    <div class="relative overflow-hidden bg-gradient-to-br from-clay-500 via-clay-600 to-forest-800 px-5 text-cream" :class="food.imageUrl ? 'py-3' : 'py-6'">
+    <div
+      v-if="food.imageUrl"
+      class="flex items-center justify-between gap-3 bg-gradient-to-br from-clay-500 via-clay-600 to-forest-800 px-5 py-2 text-cream"
+    >
+      <div>
+        <p class="font-khmer text-lg leading-snug">{{ food.khmerName }}</p>
+        <p class="text-xs italic text-cream/75">{{ food.pronunciation }}</p>
+      </div>
       <span class="badge bg-white/15 text-cream">{{ SPICE_LABELS[food.spiceLevel] }}</span>
-      <p class="font-khmer leading-snug" :class="food.imageUrl ? 'mt-1 text-xl' : 'mt-3 text-3xl'">{{ food.khmerName }}</p>
+    </div>
+    <div v-else class="relative overflow-hidden bg-gradient-to-br from-clay-500 via-clay-600 to-forest-800 px-5 text-cream py-6">
+      <span class="badge bg-white/15 text-cream">{{ SPICE_LABELS[food.spiceLevel] }}</span>
+      <p class="mt-3 font-khmer text-3xl leading-snug">{{ food.khmerName }}</p>
       <p class="text-xs italic text-cream/75">{{ food.pronunciation }}</p>
     </div>
 
