@@ -24,6 +24,65 @@ const provinceList = computed(() => provinces.value ?? []);
 const placeList = computed(() => places.value ?? []);
 const foodList = computed(() => foods.value ?? []);
 
+// Search and filters: one box that works on every tab.
+const search = ref('');
+const provinceFilter = ref(0);
+
+function normalize(value: string | null | undefined): string {
+  return (value ?? '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+const searchTerms = computed(() => normalize(search.value).split(' ').filter(Boolean));
+
+function matchesSearch(fields: (string | null | undefined)[]): boolean {
+  const terms = searchTerms.value;
+  if (terms.length === 0) return true;
+  const haystack = normalize(fields.join(' '));
+  return terms.every((term) => haystack.includes(term));
+}
+
+const filteredProvinces = computed(() =>
+  provinceList.value.filter((p) => matchesSearch([p.name, p.slug, p.region, p.imageUrl])),
+);
+const filteredPlaces = computed(() =>
+  placeList.value.filter(
+    (p) =>
+      (provinceFilter.value === 0 || p.provinceId === provinceFilter.value) &&
+      matchesSearch([p.name, p.provinceName, p.category === 'visit' ? 'visit' : 'play', p.imageUrl]),
+  ),
+);
+const filteredFoods = computed(() =>
+  foodList.value.filter(
+    (f) =>
+      (provinceFilter.value === 0 || f.provinceId === provinceFilter.value) &&
+      matchesSearch([f.name, f.khmerName, f.pronunciation, f.provinceName, f.imageUrl]),
+  ),
+);
+
+const resultSummary = computed(() => {
+  if (activeTab.value === 'provinces') return `${filteredProvinces.value.length} of ${provinceList.value.length}`;
+  if (activeTab.value === 'places') return `${filteredPlaces.value.length} of ${placeList.value.length}`;
+  return `${filteredFoods.value.length} of ${foodList.value.length}`;
+});
+
+const searchPlaceholder = computed(() => {
+  if (activeTab.value === 'provinces') return 'Search provinces by name, region or image...';
+  if (activeTab.value === 'places') return 'Search places by name, province or image...';
+  return 'Search dishes by name, Khmer name, province or image...';
+});
+
+const isFiltering = computed(() => search.value.trim() !== '' || provinceFilter.value !== 0);
+
+function clearFilters() {
+  search.value = '';
+  provinceFilter.value = 0;
+}
+
 const activeTab = ref<AdminTab>('provinces');
 const formKind = ref<EntityKind | null>(null);
 const editingId = ref<number | null>(null);
@@ -317,6 +376,47 @@ async function removeEntity(kind: EntityKind, id: number, name: string) {
       </button>
     </nav>
 
+    <div class="mt-5 flex flex-wrap items-center gap-3">
+      <div class="relative min-w-[16rem] flex-1">
+        <svg
+          viewBox="0 0 24 24"
+          class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-forest-700/50"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <input
+          id="admin-search"
+          v-model="search"
+          type="search"
+          class="input !pl-11"
+          :placeholder="searchPlaceholder"
+          aria-label="Search admin content"
+          autocomplete="off"
+          @keydown.esc="clearFilters"
+        />
+      </div>
+      <select
+        v-if="activeTab !== 'provinces'"
+        v-model.number="provinceFilter"
+        class="input !w-auto min-w-[12rem]"
+        aria-label="Filter by province"
+      >
+        <option :value="0">All provinces</option>
+        <option v-for="province in provinceList" :key="province.id" :value="province.id">
+          {{ province.name }}
+        </option>
+      </select>
+      <button v-if="isFiltering" type="button" class="btn-outline !py-2.5 text-xs" @click="clearFilters">
+        Clear
+      </button>
+    </div>
+    <p class="mt-2 text-xs text-forest-700/55" role="status">Showing {{ resultSummary }}</p>
+
     <p v-if="formError" class="mt-5 rounded-xl bg-clay-50 px-4 py-3 text-sm text-clay-700">
       {{ formError }}
     </p>
@@ -432,8 +532,12 @@ async function removeEntity(kind: EntityKind, id: number, name: string) {
           <button type="button" class="ml-2 font-semibold underline" @click="refreshProvinces()">Retry</button>
         </div>
         <ul v-else class="card mt-4 divide-y divide-forest-700/10">
+          <li v-if="filteredProvinces.length === 0" class="px-5 py-10 text-center text-sm text-forest-700/60">
+            No provinces match your search.
+            <button type="button" class="ml-1 font-semibold underline" @click="clearFilters">Clear search</button>
+          </li>
           <li
-            v-for="province in provinceList"
+            v-for="province in filteredProvinces"
             :key="province.id"
             class="flex flex-wrap items-center gap-3 px-5 py-4"
           >
@@ -558,7 +662,11 @@ async function removeEntity(kind: EntityKind, id: number, name: string) {
           <button type="button" class="ml-2 font-semibold underline" @click="refreshPlaces()">Retry</button>
         </div>
         <ul v-else class="card mt-4 divide-y divide-forest-700/10">
-          <li v-for="place in placeList" :key="place.id" class="flex flex-wrap items-center gap-3 px-5 py-4">
+          <li v-if="filteredPlaces.length === 0" class="px-5 py-10 text-center text-sm text-forest-700/60">
+            No places match your search.
+            <button type="button" class="ml-1 font-semibold underline" @click="clearFilters">Clear search</button>
+          </li>
+          <li v-for="place in filteredPlaces" :key="place.id" class="flex flex-wrap items-center gap-3 px-5 py-4">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <p class="font-semibold text-forest-800">{{ place.name }}</p>
@@ -682,7 +790,11 @@ async function removeEntity(kind: EntityKind, id: number, name: string) {
           <button type="button" class="ml-2 font-semibold underline" @click="refreshFoods()">Retry</button>
         </div>
         <ul v-else class="card mt-4 divide-y divide-forest-700/10">
-          <li v-for="food in foodList" :key="food.id" class="flex flex-wrap items-center gap-3 px-5 py-4">
+          <li v-if="filteredFoods.length === 0" class="px-5 py-10 text-center text-sm text-forest-700/60">
+            No dishes match your search.
+            <button type="button" class="ml-1 font-semibold underline" @click="clearFilters">Clear search</button>
+          </li>
+          <li v-for="food in filteredFoods" :key="food.id" class="flex flex-wrap items-center gap-3 px-5 py-4">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <p class="font-semibold text-forest-800">{{ food.name }}</p>
