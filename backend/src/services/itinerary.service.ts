@@ -138,8 +138,8 @@ function shuffle<T>(items: T[]): T[] {
   return copy;
 }
 
-const MORNING_HINT = /dawn|sunrise|morning/i;
-const EVENING_HINT = /dusk|sunset|evening|after dark|night|late afternoon|golden/i;
+const MORNING_HINT = /\b(dawn|sunrise|morning)\b/i;
+const EVENING_HINT = /\b(dusk|sunset|evening|after dark|night|late afternoon|golden hour)\b/i;
 
 /** 0 = best early, 1 = anytime, 2 = best late in the day. */
 function timeOfDayScore(place: PlaceRow): number {
@@ -182,74 +182,129 @@ function localRide(tier: BudgetTier, km: number): { mode: string; km: number; us
   return { mode: profile.mode, km: roadKm, usd: roundHalf(Math.max(profile.min, roadKm * profile.perKm)) };
 }
 
+const MAX_LEG_ROAD_KM = 350;
+
+function roadKmBetween(a: ProvinceGeo, b: ProvinceGeo): number {
+  return haversineKm(a.latitude, a.longitude, b.latitude, b.longitude) * ROAD_FACTOR;
+}
+
+/** Days of sightseeing a province can fill: roughly two affordable places per day. */
+function provinceCapacity(province: ProvinceGeo, input: ItineraryInput): number {
+  const feeCeiling = Math.max(input.activitiesDailyUsd * 1.5, 0);
+  const affordable = input.places.filter((p) => p.provinceId === province.id && p.entryFeeUsd <= feeCeiling).length;
+  return Math.max(1, Math.ceil(affordable / 2));
+}
+
+const GATEWAYS = new Set(['siem-reap', 'phnom-penh']);
+
+/**
+ * Tries every order of the chosen provinces (never more than five, so at most 120) and keeps the
+ * shortest trip. If an airport city (Phnom Penh or Siem Reap) is part of the trip it has to be the
+ * first stop, and no single ride may be longer than one long day. Returns null if nothing fits.
+ */
+function shortestOrder(picked: ProvinceGeo[]): ProvinceGeo[] | null {
+  const mustStartAtGateway = picked.some((province) => GATEWAYS.has(province.slug));
+  let best: ProvinceGeo[] | null = null;
+  let bestLength = Infinity;
+  const walk = (rest: ProvinceGeo[], path: ProvinceGeo[], length: number): void => {
+    if (length >= bestLength) return;
+    if (rest.length === 0) {
+      best = path;
+      bestLength = length;
+      return;
+    }
+    rest.forEach((province, index) => {
+      if (path.length === 0 && mustStartAtGateway && !GATEWAYS.has(province.slug)) return;
+      const last = path[path.length - 1];
+      const leg = last ? roadKmBetween(last, province) : 0;
+      if (leg > MAX_LEG_ROAD_KM) return;
+      walk([...rest.slice(0, index), ...rest.slice(index + 1)], [...path, province], length + leg);
+    });
+  };
+  walk(picked, [], 0);
+  return best;
+}
+
 /** Which provinces to visit, in a sensible travel order. */
-function chooseRoute(input: ItineraryInput): ProvinceGeo[] {
+function chooseRoute(input: ItineraryInput): { route: ProvinceGeo[]; transferTier: BudgetTier } {
   const { provinces, places, foods, days, tier, activitiesDailyUsd, transportDailyUsd } = input;
   const usable = provinces.filter((province) => places.some((place) => place.provinceId === province.id));
-  if (usable.length === 0) return [];
+  if (usable.length === 0) return { route: [], transferTier: tier };
 
   const feeCeiling = Math.max(activitiesDailyUsd * 1.5, 0);
   const scored = usable
     .map((province) => {
       const affordable = places.filter((p) => p.provinceId === province.id && p.entryFeeUsd <= feeCeiling).length;
       const foodCount = foods.filter((f) => f.provinceId === province.id).length;
-      const gateway = province.slug === 'siem-reap' || province.slug === 'phnom-penh' ? 0.5 : 0;
+      const gateway = GATEWAYS.has(province.slug) ? 0.5 : 0;
       return { province, score: affordable + foodCount * 0.5 + gateway };
     })
     .sort((a, b) => b.score - a.score);
 
-  // Each province has roughly three days of picks, so longer trips spread across more of them.
-  let wanted = Math.min(Math.ceil(days / 3), 4);
-  wanted = Math.min(wanted, usable.length);
-
-  const order = (count: number): ProvinceGeo[] => {
-    const picked = scored.slice(0, count).map((entry) => entry.province);
-    const start = picked.find((p) => p.slug === 'phnom-penh') ?? picked.find((p) => p.slug === 'siem-reap') ?? picked[0]!;
-    const route = [start];
-    const left = picked.filter((p) => p.id !== start.id);
-    while (left.length > 0) {
-      const last = route[route.length - 1]!;
-      left.sort(
-        (a, b) =>
-          haversineKm(last.latitude, last.longitude, a.latitude, a.longitude) -
-          haversineKm(last.latitude, last.longitude, b.latitude, b.longitude),
-      );
-      route.push(left.shift()!);
-    }
-    return route;
-  };
-
-  // Do not let bus/car transfers eat more than half of the whole transport allowance.
-  let route = order(wanted);
-  while (route.length > 1) {
-    let transit = 0;
-    for (let i = 1; i < route.length; i += 1) {
-      const a = route[i - 1]!;
-      const b = route[i]!;
-      transit += intercity(tier, haversineKm(a.latitude, a.longitude, b.latitude, b.longitude)).usd;
-    }
-    if (transit <= transportDailyUsd * days * 0.5) break;
-    wanted -= 1;
-    route = order(wanted);
+  // Add the best-scoring provinces until there is enough to see for every day. A province is only added
+  // if the trip can still be driven in one sensible order, so it stays in one part of the country. Every stop gets at least two days, so a short trip visits only a few provinces.
+  const maxStops = Math.max(1, Math.min(5, Math.floor(days / 2), usable.length));
+  const selection: ProvinceGeo[] = [];
+  let capacity = 0;
+  for (const { province } of scored) {
+    if (selection.length >= maxStops || capacity >= days) break;
+    if (selection.length > 0 && shortestOrder([...selection, province]) === null) continue;
+    selection.push(province);
+    capacity += provinceCapacity(province, input);
   }
-  return route;
+
+  // Do not let bus/car transfers eat more than half of the whole transport allowance. First try a
+  // cheaper kind of vehicle (private car, then VIP minivan, then bus), and only then drop a province.
+  const allowance = transportDailyUsd * days * 0.5;
+  const vehicles = TIER_ORDER.slice(0, TIER_ORDER.indexOf(tier) + 1).reverse();
+  for (let count = selection.length; count >= 1; count -= 1) {
+    const route = shortestOrder(selection.slice(0, count));
+    if (route === null) continue;
+    for (const vehicle of vehicles) {
+      let transit = 0;
+      for (let i = 1; i < route.length; i += 1) {
+        const a = route[i - 1]!;
+        const b = route[i]!;
+        transit += intercity(vehicle, haversineKm(a.latitude, a.longitude, b.latitude, b.longitude)).usd;
+      }
+      if (transit <= allowance || route.length === 1) return { route, transferTier: vehicle };
+    }
+  }
+  return { route: [selection[0]!], transferTier: tier };
 }
 
-function splitDays(total: number, parts: number): number[] {
-  const base = Math.floor(total / parts);
-  const extra = total % parts;
-  return Array.from({ length: parts }, (_, index) => base + (index < extra ? 1 : 0));
+/** Spreads the days over the stops: at least two each, then extra days to where there is most left to see. */
+function allocateDays(total: number, capacities: number[]): number[] {
+  const parts = capacities.length;
+  if (parts <= 1) return [total];
+  const minimum: number = total >= parts * 2 ? 2 : 1;
+  const alloc: number[] = capacities.map(() => minimum);
+  let left = total - minimum * parts;
+  while (left > 0) {
+    let bestIndex = 0;
+    let bestGap = -Infinity;
+    alloc.forEach((days, index) => {
+      const gap = capacities[index]! - days;
+      if (gap > bestGap) {
+        bestGap = gap;
+        bestIndex = index;
+      }
+    });
+    alloc[bestIndex] = alloc[bestIndex]! + 1;
+    left -= 1;
+  }
+  return alloc;
 }
 
 export function buildItinerary(input: ItineraryInput): ItineraryPlan {
   const { tier, days, includeHotel, hotelReserveUsd, foodDailyUsd, activitiesDailyUsd, places, foods } = input;
-  const route = chooseRoute(input);
+  const { route, transferTier } = chooseRoute(input);
 
   if (route.length === 0) {
     return { route: [], days: [], estimatedTotalUsd: 0, bufferUsd: input.totalBudgetUsd, overBudget: false, notes: [] };
   }
 
-  const allocation = splitDays(days, route.length);
+  const allocation = allocateDays(days, route.map((province) => provinceCapacity(province, input)));
   const usedPlaces = new Set<number>();
   const usedFoods = new Set<number>();
   const planDays: ItineraryDay[] = [];
@@ -329,7 +384,7 @@ export function buildItinerary(input: ItineraryInput): ItineraryPlan {
 
       let transitUsd = 0;
       if (isTravelDay && previous) {
-        transitUsd = intercity(tier, haversineKm(previous.latitude, previous.longitude, province.latitude, province.longitude)).usd;
+        transitUsd = intercity(transferTier, haversineKm(previous.latitude, previous.longitude, province.latitude, province.longitude)).usd;
         transportPot -= transitUsd;
       }
 
@@ -391,7 +446,7 @@ export function buildItinerary(input: ItineraryInput): ItineraryPlan {
       steps.push(mealStep('breakfast', 'Breakfast'));
 
       if (isTravelDay && previous) {
-        const trip = intercity(tier, haversineKm(previous.latitude, previous.longitude, province.latitude, province.longitude));
+        const trip = intercity(transferTier, haversineKm(previous.latitude, previous.longitude, province.latitude, province.longitude));
         costs.transport += trip.usd;
         steps.push({
           kind: 'transit',
@@ -426,12 +481,20 @@ export function buildItinerary(input: ItineraryInput): ItineraryPlan {
         });
       }
 
-      // Ride back to the hotel area at the end of the day.
-      if (cursor !== hub && (morning || afternoon)) {
-        const back = localRide(tier, haversineKm(cursor.latitude, cursor.longitude, center.latitude, center.longitude));
-        costs.transport += back.usd;
-      }
-
+      /// Ride back to the hotel area at the end of the day.
+if (cursor !== hub) {
+  const back = localRide(tier, haversineKm(cursor.latitude, cursor.longitude, center.latitude, center.longitude));
+  if (back.usd > 0) {
+    costs.transport += back.usd;
+    steps.push({
+      kind: 'transit',
+      slot: 'evening',
+      title: `Ride back to ${hub.name}`,
+      detail: `${back.mode}, about ${back.km} km.`,
+      costUsd: back.usd,
+    });
+  }
+}
       steps.push(mealStep('dinner', 'Dinner'));
 
       if (includeHotel) {
@@ -503,6 +566,16 @@ export function buildItinerary(input: ItineraryInput): ItineraryPlan {
   const notes = [
     'Entry fees, dish prices and hotel rates come from our database but can change. Rides and bus transfers are estimates, so confirm prices before you pay.',
   ];
+  if (route.length > 1 && transferTier !== tier) {
+    notes.push(
+      `To keep the transfers between provinces inside your transport budget, this plan uses a ${INTERCITY[transferTier].mode.toLowerCase()} for the long rides.`,
+    );
+  }
+  if (!GATEWAYS.has(route[0]!.slug)) {
+    notes.push(
+      `Most travellers arrive by air in Phnom Penh or Siem Reap, so allow an extra travel day to reach ${route[0]!.name} before day 1.`,
+    );
+  }
   if (bufferUsd < 0) {
     notes.push(`This plan is about $${Math.abs(bufferUsd).toFixed(2)} over your budget. Remove one paid place or choose cheaper rides to get back under.`);
   }
