@@ -47,14 +47,10 @@ const HEADLINES: Record<string, [string, string]> = {
   'tboung-khmum': ['Rubber trees &', 'river roads'],
 };
 
-// Picking a province from the "Where to?" list runs the search straight away,
+// Picking a province runs the search straight away,
 // which loads that province's places, activities and food.
-function onWhereInput(event: Event) {
-  const type = (event as InputEvent).inputType;
-  // Typing has an inputType like "insertText"; choosing from a datalist does not.
-  if (type && type !== 'insertReplacementText') return;
-  const value = query.value.trim().toLowerCase();
-  if (isCambodiaProvince(value)) {
+function onWhereChange() {
+  if (isCambodiaProvince(query.value.trim().toLowerCase())) {
     nextTick(() => emit('search'));
   }
 }
@@ -288,24 +284,17 @@ onBeforeUnmount(stop);
               <path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" stroke-linejoin="round" />
               <circle cx="12" cy="10" r="2.5" />
             </svg>
-            <input
+            <select
               v-model="query"
-              type="text"
-              list="hero-where"
-              autocomplete="off"
-              placeholder="Where to?"
-              class="w-full min-w-0 bg-transparent text-sm text-forest-900 placeholder:text-forest-800/55 focus:outline-none"
+              class="w-full min-w-0 cursor-pointer bg-transparent text-sm text-forest-900 focus:outline-none"
               aria-label="Where to? Choose a province"
-              @input="onWhereInput"
-            />
-            <datalist id="hero-where">
-              <option
-                v-for="name in CAMBODIA_PROVINCES"
-                :key="name"
-                :value="name"
-                :label="hasGuide(name) ? '' : 'Coming soon'"
-              />
-            </datalist>
+              @change="onWhereChange"
+            >
+              <option value="">Where to?</option>
+              <option v-for="name in CAMBODIA_PROVINCES" :key="name" :value="name">
+                {{ name }}{{ hasGuide(name) ? '' : ' (Coming soon)' }}
+              </option>
+            </select>
           </label>
 
           <span class="hidden h-7 w-px bg-forest-800/15 sm:block" />
