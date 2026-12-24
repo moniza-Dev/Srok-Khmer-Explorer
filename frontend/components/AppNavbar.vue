@@ -107,8 +107,9 @@ watch(
           <NuxtLink to="/#map" :class="linkClass(false)">Interactive Map</NuxtLink>
           <NuxtLink to="/budget-planner" :class="linkClass(isActive('/budget-planner'))">Budget Planner</NuxtLink>
           <button type="button" :class="linkClass(false)" @click="openPhrasebook">Khmer Phrasebook</button>
+          <NuxtLink to="/safety" :class="linkClass(isActive('/safety'))">Safety</NuxtLink>
           <NuxtLink to="/my-trips" :class="linkClass(isActive('/my-trips'))">My Trips</NuxtLink>
-          <NuxtLink to="/admin" :class="linkClass(isActive('/admin'))">Admin</NuxtLink>
+          <NuxtLink v-if="auth.isAdmin" to="/admin" :class="linkClass(isActive('/admin'))">Admin</NuxtLink>
         </nav>
 
         <div class="flex items-center gap-2">
@@ -166,8 +167,9 @@ watch(
             <button type="button" class="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-forest-800 hover:bg-forest-700/5" @click="openPhrasebook">
               Khmer Phrasebook
             </button>
+            <NuxtLink to="/safety" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Safety</NuxtLink>
             <NuxtLink to="/my-trips" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">My Trips</NuxtLink>
-            <NuxtLink to="/admin" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Admin</NuxtLink>
+            <NuxtLink v-if="auth.isAdmin" to="/admin" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Admin</NuxtLink>
 
             <div class="mt-3 border-t border-forest-700/10 pt-3">
               <CurrencyConverter />

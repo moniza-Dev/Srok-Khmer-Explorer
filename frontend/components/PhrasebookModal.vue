@@ -8,12 +8,12 @@ interface Phrase {
 
 const phrases: Phrase[] = [
   { en: 'Delicious!', km: 'ឆ្ងាញ់ណាស់', phonetic: 'chhnganh nas', group: 'Food' },
-  { en: 'Not spicy, please.', km: 'សូមមិនហឹរ', phonetic: 'som min heur', group: 'Food' },
-  { en: 'One more, please.', km: 'សូមមួយទៀត', phonetic: 'som muoy tiet', group: 'Food' },
-  { en: 'No MSG, please.', km: 'សូមមិនដាក់ម្សៅស៊ុប', phonetic: 'som min dak msov soup', group: 'Food' },
-  { en: 'I do not eat meat.', km: 'ខ្ញុំមិនហូបសាច់', phonetic: 'khnyom min houp sach', group: 'Food' },
+  { en: 'Not spicy, please.', km: 'សុំមិនហឹរ', phonetic: 'som min herl', group: 'Food' },
+  { en: 'One more, please.', km: 'សុំមួយទៀត', phonetic: 'som muoy tiet', group: 'Food' },
+  { en: 'No MSG, please.', km: 'សុំមិនដាក់ម្សៅស៊ុប', phonetic: 'som min dak msav soup', group: 'Food' },
+  { en: 'I do not eat meat.', km: 'ខ្ញុំមិនហូបសាច់ទេ', phonetic: 'khnyom min houp sach te', group: 'Food' },
   { en: 'Can I have this one?', km: 'សុំមួយនេះ', phonetic: 'som muoy nih', group: 'Food' },
-  { en: 'Hello', km: 'សួស្តី', phonetic: 'suostei', group: 'Essentials' },
+  { en: 'Hello', km: 'សួស្តី', phonetic: 'sur sdei', group: 'Essentials' },
   { en: 'Thank you', km: 'អរគុណ', phonetic: 'aw-kun', group: 'Essentials' },
   { en: 'How much?', km: 'ថ្លៃប៉ុន្មាន?', phonetic: 'thlai ponman?', group: 'Essentials' },
   { en: 'The bill, please.', km: 'សូមគិតលុយ', phonetic: 'som kit luy', group: 'Essentials' },

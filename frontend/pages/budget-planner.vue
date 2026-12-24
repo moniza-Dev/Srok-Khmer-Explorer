@@ -63,22 +63,22 @@ useSeoMeta({
 
 <template>
   <div>
-    <section class="bg-forest-900 text-cream">
+    <section class="cute bg-[whitesmoke] text-forest-900">
       <div class="container-page grid gap-10 py-14 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div>
-          <p class="eyebrow !text-temple-300">Budget planner</p>
+          <p class="inline-block rounded-full bg-white px-4 py-1.5 text-xs font-bold text-rose-500">🐘 Budget planner</p>
           <h1 class="mt-3 max-w-2xl font-display text-4xl font-bold leading-tight sm:text-5xl">
-            Know what your Cambodia trip really costs
+            Know what your Cambodia trip really costs 🌴
           </h1>
-          <p class="mt-4 max-w-xl text-sm leading-7 text-cream/70 sm:text-base">
+          <p class="mt-4 max-w-xl text-sm leading-7 text-forest-700/80 sm:text-base">
             Tell us your total budget and how many days you have. Srok Khmer Explorer turns it into
             a daily allowance in dollars and riel, splits it across food, activities and transport,
             then builds a day-by-day plan: where to sleep, where to go, what to eat at every meal, how to get there and what each step costs.
           </p>
-          <div class="mt-6 flex flex-wrap items-center gap-2 text-xs text-cream/60">
-            <span class="badge bg-white/10 text-cream/80">1 USD = 4,000 KHR</span>
-            <span class="badge bg-white/10 text-cream/80">Day-by-day plan</span>
-            <span class="badge bg-white/10 text-cream/80">PDF-ready trips</span>
+          <div class="mt-6 flex flex-wrap items-center gap-2 text-xs">
+            <span class="badge bg-white text-forest-800">💵 1 USD = 4,000 KHR</span>
+            <span class="badge bg-white text-forest-800">🗓️ Day-by-day plan</span>
+            <span class="badge bg-white text-forest-800">📄 PDF-ready trips</span>
           </div>
         </div>
 
@@ -86,21 +86,21 @@ useSeoMeta({
           <li
             v-for="(step, index) in steps"
             :key="step.title"
-            class="flex gap-4 rounded-2xl bg-white/5 px-4 py-4 ring-1 ring-white/10"
+            class="flex gap-4 rounded-3xl bg-white px-4 py-4"
           >
-            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-temple-500 font-display text-sm font-bold text-forest-900">
-              {{ index + 1 }}
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rose-100 text-lg">
+              {{ ['🧮', '🛏️', '🍜'][index] }}
             </span>
             <div>
-              <p class="text-sm font-semibold text-cream">{{ step.title }}</p>
-              <p class="mt-1 text-xs leading-5 text-cream/60">{{ step.copy }}</p>
+              <p class="text-sm font-semibold text-forest-900">{{ step.title }}</p>
+              <p class="mt-1 text-xs leading-5 text-forest-700/70">{{ step.copy }}</p>
             </div>
           </li>
         </ol>
       </div>
     </section>
 
-    <section class="container-page -mt-8 pb-14 sm:pb-18">
+    <section class="cute container-page -mt-8 pb-14 sm:pb-18">
       <BudgetCalculator
         :initial-budget="initialBudget"
         :initial-days="initialDays"
@@ -109,7 +109,7 @@ useSeoMeta({
       />
     </section>
 
-    <section class="bg-white/60">
+    <section class="cute bg-[whitesmoke]">
       <div class="container-page py-14 sm:py-18">
         <div class="max-w-2xl">
           <p class="eyebrow">How it works</p>
@@ -128,7 +128,7 @@ useSeoMeta({
             class="card flex flex-col p-6"
           >
             <span class="badge self-start" :class="tierBadgeClasses(tier.tier)">{{ tier.range }}</span>
-            <h3 class="mt-4 font-display text-2xl font-bold text-forest-800">{{ tier.label }}</h3>
+            <h3 class="mt-4 font-display text-2xl font-bold text-forest-800">{{ { budget: '🎒', comfort: '🛺', premium: '💎' }[tier.tier] }} {{ tier.label }}</h3>
             <p class="mt-1 text-xs font-medium uppercase tracking-wide text-forest-700/40">
               e.g. {{ tier.example }}
             </p>
@@ -138,7 +138,7 @@ useSeoMeta({
 
         <div class="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <div class="card p-6">
-            <h3 class="font-sans text-lg font-semibold text-forest-800">The 40 / 35 / 25 split</h3>
+            <h3 class="font-sans text-lg font-semibold text-forest-800">🍰 The 40 / 35 / 25 split</h3>
             <div class="mt-4 space-y-3">
               <div>
                 <div class="flex justify-between text-sm font-medium text-forest-800">
@@ -172,7 +172,7 @@ useSeoMeta({
           </div>
 
           <div class="rounded-2xl bg-temple-50 p-6 ring-1 ring-temple-200">
-            <h3 class="font-sans text-lg font-semibold text-temple-900">Carry the right cash</h3>
+            <h3 class="font-sans text-lg font-semibold text-temple-900">👛 Carry the right cash</h3>
             <p class="mt-3 text-sm leading-6 text-temple-900/70">
               Cambodia runs on US dollars, with riel used for change below a dollar. Vendors accept
               both at 4,000 KHR to the dollar, so a $12.50 meal is 50,000 riel.
@@ -197,3 +197,16 @@ useSeoMeta({
     </section>
   </div>
 </template>
+
+<style scoped>
+.cute :deep(.card) {
+  box-shadow: none;
+}
+.cute :deep(.card) {
+  border-radius: 2rem;
+}
+.cute :deep(.input),
+.cute :deep(.btn-gold) {
+  border-radius: 9999px;
+}
+</style>
