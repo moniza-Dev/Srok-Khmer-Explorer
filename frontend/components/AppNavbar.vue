@@ -123,8 +123,7 @@ watch(
               </span>
               <button
                 type="button"
-                class="rounded-full px-4 py-1.5 text-xs font-semibold transition"
-                :class="logInClass"
+class="hidden rounded-full px-4 py-1.5 text-xs font-semibold transition xl:block"                :class="logInClass"
                 @click="logout"
               >
                 Log out
