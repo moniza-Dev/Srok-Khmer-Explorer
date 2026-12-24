@@ -204,42 +204,32 @@ useSeoMeta({
     </section>
 
     <!-- Map -->
-    <section id="map" class="scroll-mt-24 py-16 sm:py-20">
-      <div class="container-page grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-        <div>
-          <p class="eyebrow">Interactive map</p>
-          <h2 class="section-title mt-3">
-            {{ provinces?.length ?? 6 }} provinces, one unforgettable country.
-          </h2>
-          <p class="mt-4 text-sm leading-7 text-forest-800/70">
-            Tap a gold pin to open a province. Each page holds the sights worth your time, the
-            activities worth your energy, the dishes worth a detour and the practical tips worth
-            knowing.
-          </p>
+   <section id="map" class="scroll-mt-24 bg-[whitesmoke] py-16">
+  <div class="container-page max-w-4xl text-center">
+    <h2 class="section-title">Where to next? 🗺️</h2>
+    <p class="mt-3 text-sm text-forest-700/70">Tap a pin to explore a province.</p>
 
-          <div class="mt-6 flex flex-wrap gap-2">
-            <NuxtLink
-              v-for="province in provinces ?? []"
-              :key="province.id"
-              :to="`/provinces/${province.slug}`"
-              class="rounded-full border border-forest-700/15 bg-white px-3.5 py-1.5 text-xs font-semibold text-forest-700 transition hover:border-clay-400 hover:text-clay-600"
-            >
-              {{ province.name }}
-            </NuxtLink>
-          </div>
+    <div class="mt-8 overflow-hidden rounded-3xl bg-white p-2">
+      <CambodiaMap :markers="mapMarkers" height-class="h-[420px]" />
+    </div>
 
-          <div class="mt-7 flex items-center gap-5 text-xs text-forest-700/60">
-            <span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-temple-500" /> Province</span>
-            <span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-forest-500" /> Attraction</span>
-            <span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-clay-500" /> Local dish</span>
-          </div>
-        </div>
-
-        <div class="card overflow-hidden p-2">
-          <CambodiaMap :markers="mapMarkers" height-class="h-[440px]" />
-        </div>
+    <details class="mt-5">
+      <summary class="inline-block cursor-pointer list-none rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-forest-900">
+        📍 Browse all provinces
+      </summary>
+      <div class="mt-4 flex flex-wrap justify-center gap-2">
+        <NuxtLink
+          v-for="province in provinces ?? []"
+          :key="province.id"
+          :to="`/provinces/${province.slug}`"
+          class="rounded-full bg-white px-3.5 py-2 text-xs font-medium text-forest-800 hover:bg-temple-300/40"
+        >
+          {{ province.name }}
+        </NuxtLink>
       </div>
-    </section>
+    </details>
+  </div>
+</section>
 
     <!-- Provinces -->
     <section id="provinces" class="scroll-mt-24 bg-forest-50/60 py-16 sm:py-20">
