@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express from 'express';
+import helmet from 'helmet';
 import { env } from './config/env';
 import { errorHandler, notFound } from './middleware/error';
 import { apiRouter } from './routes';
@@ -16,6 +17,7 @@ app.use(
     origin: allowedOrigins.includes('*') ? true : allowedOrigins,
   }),
 );
+app.use(helmet());
 app.use(express.json({ limit: '1mb' }));
 app.disable('x-powered-by');
 

@@ -18,5 +18,5 @@ export const env = {
 };
 
 if (env.nodeEnv === 'production' && !process.env.JWT_SECRET) {
-  console.warn('[api] JWT_SECRET is not set. Refusing to rely on the development secret in production.');
+  throw new Error('JWT_SECRET must be set in production.');
 }
