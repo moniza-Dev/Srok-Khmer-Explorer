@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Province } from '~/types';
-import { CAMBODIA_PROVINCES, isCambodiaProvince, provinceSearchTerm } from '~/utils/cambodiaProvinces';
+import { CAMBODIA_PROVINCES, provinceSearchTerm } from '~/utils/cambodiaProvinces';
 
 const props = defineProps<{ provinces: Province[] }>();
 const emit = defineEmits<{ (e: 'search'): void }>();
@@ -47,13 +47,27 @@ const HEADLINES: Record<string, [string, string]> = {
   'tboung-khmum': ['Rubber trees &', 'river roads'],
 };
 
-// Picking a province runs the search straight away,
-// which loads that province's places, activities and food.
-function onWhereChange() {
-  if (isCambodiaProvince(query.value.trim().toLowerCase())) {
-    nextTick(() => emit('search'));
-  }
-}
+/* ---------- search dropdowns ---------- */
+const provinceOptions = computed(() =>
+  CAMBODIA_PROVINCES.map((name) => ({
+    value: name as string,
+    label: name as string,
+    icon: '📍',
+    note: hasGuide(name) ? undefined : 'Soon',
+  })),
+);
+const categoryOptions = [
+  { value: '', label: 'Anything', icon: '✨' },
+  { value: 'visit', label: 'Places to visit', icon: '🛕' },
+  { value: 'play', label: 'Things to do', icon: '🛶' },
+  { value: 'food', label: 'Local food', icon: '🍜' },
+];
+const budgetOptions = [
+  { value: '', label: 'Any budget', icon: '🌈' },
+  { value: 'budget', label: 'Budget', icon: '🎒' },
+  { value: 'comfort', label: 'Comfort', icon: '🛏️' },
+  { value: 'premium', label: 'Premium', icon: '💎' },
+];
 
 // Provinces we have no guide content for yet are tagged in the list.
 function hasGuide(name: string): boolean {
@@ -279,68 +293,48 @@ onBeforeUnmount(stop);
           class="flex w-full max-w-[54rem] flex-col gap-1 rounded-3xl bg-white p-3 text-forest-900 shadow-2xl sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:p-2 sm:pl-3"
           @submit.prevent="emit('search')"
         >
-          <label class="flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 sm:px-4">
+          <HeroSelect
+            v-model="query"
+            :options="provinceOptions"
+            placeholder="Where to?"
+            label="Choose a province"
+            searchable
+            @pick="emit('search')"
+          >
             <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-forest-700/60" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" stroke-linejoin="round" />
               <circle cx="12" cy="10" r="2.5" />
             </svg>
-            <select
-              v-model="query"
-              class="w-full min-w-0 cursor-pointer bg-transparent text-sm text-forest-900 focus:outline-none"
-              aria-label="Where to? Choose a province"
-              @change="onWhereChange"
-            >
-              <option value="">Where to?</option>
-              <option v-for="name in CAMBODIA_PROVINCES" :key="name" :value="name">
-                {{ name }}{{ hasGuide(name) ? '' : ' (Coming soon)' }}
-              </option>
-            </select>
-          </label>
+          </HeroSelect>
 
           <span class="hidden h-7 w-px bg-forest-800/15 sm:block" />
 
-          <label class="relative flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 sm:px-4">
+          <HeroSelect
+            v-model="category"
+            :options="categoryOptions"
+            placeholder="Anything"
+            label="What are you looking for?"
+            @pick="emit('search')"
+          >
             <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-forest-700/60" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 3l2.3 5.2L20 9l-4.2 3.9L17 18.5 12 15.6 7 18.5l1.2-5.6L4 9l5.7-.8L12 3z" stroke-linejoin="round" />
             </svg>
-            <select
-              v-model="category"
-              class="w-full min-w-0 appearance-none bg-transparent pr-5 text-sm focus:outline-none"
-              :class="category ? 'text-forest-900' : 'text-forest-800/55'"
-              aria-label="What are you looking for?"
-            >
-              <option value="" class="text-forest-900">Anything</option>
-              <option value="visit" class="text-forest-900">Places to visit</option>
-              <option value="play" class="text-forest-900">Things to do</option>
-              <option value="food" class="text-forest-900">Local food</option>
-            </select>
-            <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-3 h-4 w-4 text-forest-700/50 sm:right-4" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </label>
+          </HeroSelect>
 
           <span class="hidden h-7 w-px bg-forest-800/15 sm:block" />
 
-          <label class="relative flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 sm:px-4">
+          <HeroSelect
+            v-model="budgetTier"
+            :options="budgetOptions"
+            placeholder="Any budget"
+            label="Budget"
+            @pick="emit('search')"
+          >
             <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-forest-700/60" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="9" />
               <path d="M14.5 9.5c-.4-.9-1.4-1.5-2.6-1.5-1.5 0-2.4.8-2.4 1.9 0 2.6 5 1.2 5 3.9 0 1.1-1 1.9-2.6 1.9-1.3 0-2.4-.6-2.8-1.6M12 6.5V8m0 8v1.5" stroke-linecap="round" />
             </svg>
-            <select
-              v-model="budgetTier"
-              class="w-full min-w-0 appearance-none bg-transparent pr-5 text-sm focus:outline-none"
-              :class="budgetTier ? 'text-forest-900' : 'text-forest-800/55'"
-              aria-label="Budget"
-            >
-              <option value="" class="text-forest-900">Any budget</option>
-              <option value="budget" class="text-forest-900">Budget</option>
-              <option value="comfort" class="text-forest-900">Comfort</option>
-              <option value="premium" class="text-forest-900">Premium</option>
-            </select>
-            <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-3 h-4 w-4 text-forest-700/50 sm:right-4" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </label>
+          </HeroSelect>
 
           <button
             type="submit"
