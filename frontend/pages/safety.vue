@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { CAMBODIA_PROVINCES } from '~/utils/cambodiaProvinces';
+
 const contacts = [
   { icon: '👮', km: 'នគរបាល', en: 'Police', number: '117', tel: '117' },
   { icon: '🚒', km: 'ពន្លត់អគ្គីភ័យ', en: 'Fire', number: '118', tel: '118' },
@@ -12,7 +14,7 @@ const tips = [
   { icon: '🏖️', km: 'ប្រយ័ត្ននៅឆ្នេរ ភ្នំ និងផ្លូវស្ងាត់', en: 'Take care at beaches, in the hills and on quiet roads.' },
 ];
 
-const cities = ['Phnom Penh', 'Siem Reap', 'Sihanoukville', 'Kampot', 'Battambang'];
+const showAll = ref(false);
 const mapUrl = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
@@ -60,14 +62,24 @@ useSeoMeta({ title: 'Tourist Safety - Srok Khmer Explorer' });
         <h2 class="font-semibold text-forest-900">Find a police station · <span lang="km">ទីតាំងប៉ុស្តិ៍នគរបាល</span></h2>
         <div class="mt-4 flex flex-wrap gap-2">
           <a :href="mapUrl('police station near me')" target="_blank" rel="noopener" class="rounded-full bg-forest-900 px-5 py-2.5 text-sm font-semibold text-white">📍 Near me</a>
-          <a
-            v-for="city in cities"
-            :key="city"
-            :href="mapUrl(`police station ${city} Cambodia`)"
-            target="_blank"
-            rel="noopener"
-            class="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-forest-900"
-          >{{ city }}</a>
+          <button
+            type="button"
+            class="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-forest-900"
+            :aria-expanded="showAll"
+            @click="showAll = !showAll"
+          >
+            {{ showAll ? 'Hide provinces' : 'Choose a province' }}
+          </button>
+          <template v-if="showAll">
+            <a
+              v-for="name in CAMBODIA_PROVINCES"
+              :key="name"
+              :href="mapUrl(`police station ${name} Cambodia`)"
+              target="_blank"
+              rel="noopener"
+              class="rounded-full bg-white px-4 py-2 text-xs font-medium text-forest-900"
+            >{{ name }}</a>
+          </template>
         </div>
         <p class="mt-3 text-xs text-forest-700/60">Opens Google Maps. Results come from Google, so call ahead if you can.</p>
       </section>
