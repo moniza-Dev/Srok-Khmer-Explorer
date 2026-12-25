@@ -12,6 +12,7 @@ withDefaults(defineProps<{ place: Place; showProvince?: boolean }>(), { showProv
         :alt="`${place.name} in Cambodia`"
         img-class="h-full w-full object-cover"
       />
+      <FavoriteButton :place-id="place.id" class="absolute bottom-3 right-3" />
       <span class="badge absolute left-3 top-3 bg-forest-900/80 text-cream">
         {{ place.category === 'visit' ? 'Place to visit' : 'Fun activity' }}
       </span>
@@ -36,6 +37,8 @@ withDefaults(defineProps<{ place: Place; showProvince?: boolean }>(), { showProv
       </p>
 
       <p class="mt-2 line-clamp-3 text-sm leading-6 text-forest-800/70">{{ place.description }}</p>
+
+      <StarRating :place-id="place.id" />
 
       <div class="mt-auto flex items-center justify-between gap-3 pt-4 text-sm">
         <span class="font-semibold text-forest-700">

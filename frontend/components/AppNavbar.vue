@@ -103,12 +103,11 @@ watch(
         <AppLogo />
 
         <nav class="hidden items-center gap-7 xl:flex" aria-label="Primary">
-          <NuxtLink to="/" :class="linkClass(isActive('/'))">Home</NuxtLink>
-          <NuxtLink to="/#map" :class="linkClass(false)">Interactive Map</NuxtLink>
-          <NuxtLink to="/budget-planner" :class="linkClass(isActive('/budget-planner'))">Budget Planner</NuxtLink>
-          <button type="button" :class="linkClass(false)" @click="openPhrasebook">Khmer Phrasebook</button>
+          <NuxtLink to="/#map" :class="linkClass(false)">Map</NuxtLink>
+          <NuxtLink to="/budget-planner" :class="linkClass(isActive('/budget-planner'))">Planner</NuxtLink>
           <NuxtLink to="/safety" :class="linkClass(isActive('/safety'))">Safety</NuxtLink>
-          <NuxtLink to="/my-trips" :class="linkClass(isActive('/my-trips'))">My Trips</NuxtLink>
+          <NuxtLink to="/favorites" :class="linkClass(isActive('/favorites'))">Saved</NuxtLink>
+          <NuxtLink to="/my-trips" :class="linkClass(isActive('/my-trips'))">Trips</NuxtLink>
           <NuxtLink v-if="auth.isAdmin" to="/admin" :class="linkClass(isActive('/admin'))">Admin</NuxtLink>
         </nav>
 
@@ -123,7 +122,8 @@ watch(
               </span>
               <button
                 type="button"
-class="hidden rounded-full px-4 py-1.5 text-xs font-semibold transition xl:block"                :class="logInClass"
+                class="hidden rounded-full px-4 py-1.5 text-xs font-semibold transition xl:block"
+                :class="logInClass"
                 @click="logout"
               >
                 Log out
@@ -167,6 +167,7 @@ class="hidden rounded-full px-4 py-1.5 text-xs font-semibold transition xl:block
               Khmer Phrasebook
             </button>
             <NuxtLink to="/safety" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Safety</NuxtLink>
+            <NuxtLink to="/favorites" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Saved ♥</NuxtLink>
             <NuxtLink to="/my-trips" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">My Trips</NuxtLink>
             <NuxtLink v-if="auth.isAdmin" to="/admin" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Admin</NuxtLink>
 

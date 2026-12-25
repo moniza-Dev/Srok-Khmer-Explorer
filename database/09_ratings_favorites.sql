@@ -1,0 +1,15 @@
+ALTER SESSION SET CONTAINER = XEPDB1;
+ALTER SESSION SET CURRENT_SCHEMA = SROK;
+
+CREATE TABLE place_favorites (
+  user_id  NUMBER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  place_id NUMBER NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+  CONSTRAINT place_favorites_pk PRIMARY KEY (user_id, place_id)
+);
+
+CREATE TABLE place_ratings (
+  user_id  NUMBER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  place_id NUMBER NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+  stars    NUMBER(1) NOT NULL CHECK (stars BETWEEN 1 AND 5),
+  CONSTRAINT place_ratings_pk PRIMARY KEY (user_id, place_id)
+);
