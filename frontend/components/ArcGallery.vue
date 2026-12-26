@@ -1,142 +1,148 @@
 <script setup lang="ts">
-import type { LocalFood, Place } from '~/types';
+import type { Place } from '~/types';
 
-// reverse: curve and rotate the other way (used for food, to complete the circle)
-const props = defineProps<{
-  items: (Place | LocalFood)[];
-  reverse?: boolean;
-  title: string;
-}>();
+const props = defineProps<{ items: Place[]; title: string }>();
+const emit = defineEmits<{ phrasebook: [] }>();
 
-const RADIUS = 280;
-const RING_WIDTH = 760; // width of the full arc before it scales down
-const SPEED = 9; // degrees per second
-const SLOTS = 10;
+const active = ref(0);
+const paused = ref(false);
+let timer: ReturnType<typeof setInterval> | undefined;
+let startX = 0;
 
-// Repeat the photos so a province with only a few places still fills the ring.
-const cards = computed(() => {
+const go = (index: number) => {
+  active.value = (index + props.items.length) % props.items.length;
+};
+
+// Position of a card relative to the centre one, wrapping around both sides.
+const offset = (i: number) => {
   const n = props.items.length;
-  if (!n) return [];
-  const total = n * Math.ceil(SLOTS / n);
-  return Array.from({ length: total }, (_, i) => ({ ...props.items[i % n]!, number: (i % n) + 1 }));
-});
+  const half = Math.floor(n / 2);
+  return ((i - active.value + n + half) % n) - half;
+};
 
-const box = ref<HTMLElement | null>(null);
-const scale = ref(1);
-const ring = ref<HTMLElement | null>(null);
-let angle = 0;
-const playing = ref(true);
-const hovered = ref(false);
-const selected = ref<Place | LocalFood | null>(null);
+const cardStyle = (i: number) => {
+  const d = offset(i);
+  const far = Math.abs(d);
+  return {
+    transform: `translateX(${-50 + d * 46}%) perspective(900px) rotateY(${-d * 6}deg) scale(${1 - far * 0.13})`,
+    zIndex: 10 - far,
+    opacity: far > 2 ? 0 : 1,
+    pointerEvents: far > 2 ? ('none' as const) : ('auto' as const),
+    filter: d === 0 ? 'none' : `grayscale(1) brightness(${1 - far * 0.15})`,
+  };
+};
+
+const onCard = (i: number) => {
+  if (i === active.value) selected.value = props.items[i] ?? null;
+  else go(i);
+};
+
+const onSwipe = (event: PointerEvent) => {
+  const moved = event.clientX - startX;
+  if (Math.abs(moved) > 40) go(active.value + (moved < 0 ? 1 : -1));
+};
+
+const selected = ref<Place | null>(null);
 
 const onKey = (event: KeyboardEvent) => {
   if (event.key === 'Escape') selected.value = null;
 };
 
-let frame = 0;
-let last = 0;
-let observer: ResizeObserver | undefined;
-
 onMounted(() => {
   window.addEventListener('keydown', onKey);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const tick = (time: number) => {
-    if (last && playing.value && !hovered.value && !selected.value && !reduce.matches) {
-      angle = (angle + ((time - last) / 1000) * SPEED * (props.reverse ? -1 : 1)) % 360;
-      // Set the style directly so Vue doesn't re-render every card on each frame.
-      if (ring.value) ring.value.style.transform = `rotate(${angle}deg)`;
-    }
-    last = time;
-    frame = requestAnimationFrame(tick);
-  };
-  frame = requestAnimationFrame(tick);
-
-  observer = new ResizeObserver(([entry]) => {
-    if (entry) scale.value = Math.min(1, entry.contentRect.width / RING_WIDTH);
-  });
-  if (box.value) observer.observe(box.value);
+  timer = setInterval(() => {
+    if (!paused.value && !selected.value && !reduce.matches) go(active.value + 1);
+  }, 4000);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey);
-  cancelAnimationFrame(frame);
-  observer?.disconnect();
+  clearInterval(timer);
 });
 </script>
 
 <template>
-  <div class="flex" :class="reverse ? 'flex-col-reverse' : 'flex-col'">
-  <div class="flex flex-col items-center gap-3 text-center">
-    <p class="text-xl font-semibold text-forest-800">{{ title }}</p>
-    <p class="text-sm text-forest-700/60">Click a photo to see its details.</p>
-    <button type="button" class="btn-outline !py-2 text-xs" :aria-pressed="!playing" @click="playing = !playing">
-      {{ playing ? 'Pause' : 'Play' }}
-    </button>
-    <slot />
-  </div>
+  <div>
+    <div class="text-center">
+      <h2 class="text-2xl font-semibold text-forest-800">{{ title }}</h2>
+      <p class="mt-1 text-sm text-forest-700/60">Tap the centre photo to see its details.</p>
+    </div>
 
-  <div
-    ref="box"
-    class="arc relative mx-auto h-96 w-full max-w-3xl overflow-hidden"
-    :style="reverse ? { marginTop: `${RADIUS * 0.3 * scale}px` } : undefined"
-  >
     <div
-      class="absolute left-1/2 h-0 w-0"
-      :class="reverse ? 'top-0' : 'top-full'"
-      :style="{ marginTop: `${(reverse ? -1 : 1) * RADIUS * 0.15 * scale}px`, transform: `scale(${scale})` }"
+      class="mt-8"
+      @mouseenter="paused = true"
+      @mouseleave="paused = false"
+      @focusin="paused = true"
+      @focusout="paused = false"
     >
       <div
-        ref="ring"
-        class="absolute left-0 top-0 h-0 w-0 will-change-transform"
-        @pointerenter="hovered = true"
-        @pointerleave="hovered = false"
+        class="relative mx-auto h-72 max-w-3xl touch-pan-y select-none overflow-hidden sm:h-80"
+        @pointerdown="startX = $event.clientX"
+        @pointerup="onSwipe"
       >
-        <div
-          v-for="(card, i) in cards"
-          :key="i"
-          class="absolute left-0 top-0 h-0 w-0"
-          :style="{ transform: `rotate(${(i * 360) / cards.length + (reverse ? 180 : 0)}deg) translateY(-${RADIUS}px)` }"
+        <button
+          v-for="(place, i) in items"
+          :key="place.id"
+          type="button"
+          class="absolute left-1/2 top-0 h-full w-52 overflow-hidden rounded-2xl bg-forest-50 transition-all duration-500 motion-reduce:transition-none sm:w-60"
+          :style="cardStyle(i)"
+          :aria-label="i === active ? `View details for ${place.name}` : `Show ${place.name}`"
+          :aria-hidden="Math.abs(offset(i)) > 2"
+          :tabindex="Math.abs(offset(i)) > 2 ? -1 : 0"
+          @click="onCard(i)"
         >
-          <div class="h-0 w-0" :class="reverse && 'rotate-180'">
-          <button type="button" :aria-label="`Details for ${card.name}`" @click="selected = items[card.number - 1] ?? null" class="absolute -left-16 -top-[5.5rem] block cursor-pointer text-left h-44 w-32 overflow-hidden rounded-2xl bg-forest-50 transition-transform duration-300 hover:-translate-y-3 hover:scale-105">
-            <SafeImage :src="card.imageUrl" :alt="card.name" img-class="h-full w-full object-cover" />
-            <span class="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
-            <span class="absolute inset-x-3 bottom-2 text-white">
-              <span class="block text-xl font-semibold tabular-nums">{{ String(card.number).padStart(2, '0') }}</span>
-              <span class="block truncate text-[11px]">{{ card.name }}</span>
-            </span>
+          <SafeImage :src="place.imageUrl" :alt="place.name" img-class="pointer-events-none h-full w-full object-cover" />
+        </button>
+      </div>
+
+      <div class="mt-6 text-center">
+        <p class="text-xl font-semibold text-forest-800">{{ items[active]?.name }}</p>
+        <button type="button" class="mt-1 text-sm font-semibold text-temple-800 hover:underline" @click="onCard(active)">
+          View details →
+        </button>
+      </div>
+
+      <div class="mt-4 flex items-center justify-center gap-4">
+        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full border border-forest-700/15 bg-white text-forest-800 transition-colors hover:bg-forest-50" aria-label="Previous place" @click="go(active - 1)">‹</button>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button
+            v-for="(place, i) in items"
+            :key="place.id"
+            type="button"
+            class="h-2 rounded-full transition-all"
+            :class="i === active ? 'w-7 bg-temple-500' : 'w-2 bg-forest-700/15'"
+            :aria-label="`Show ${place.name}`"
+            :aria-current="i === active"
+            @click="go(i)"
+          />
+        </div>
+        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-full border border-forest-700/15 bg-white text-forest-800 transition-colors hover:bg-forest-50" aria-label="Next place" @click="go(active + 1)">›</button>
+      </div>
+    </div>
+
+    <div class="mx-auto mt-12 w-64 text-center">
+      <p class="eyebrow">Discover</p>
+      <slot />
+      <button type="button" class="btn-gold mt-3 !py-2 text-xs" @click="emit('phrasebook')">Open phrasebook</button>
+    </div>
+
+    <Teleport to="body">
+      <div
+        v-if="selected"
+        class="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="selected.name"
+        @click.self="selected = null"
+      >
+        <div class="max-h-full w-full max-w-md overflow-y-auto md:max-w-5xl">
+          <button type="button" class="mb-2 ml-auto block rounded-full bg-white px-4 py-2 text-xs font-semibold text-forest-800" @click="selected = null">
+            Close
           </button>
-          </div>
+          <PlaceCard :key="selected.id" :place="selected" horizontal />
         </div>
       </div>
-    </div>
-
-  </div>
-
-  <Teleport to="body">
-    <div
-      v-if="selected"
-      class="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="selected.name"
-      @click.self="selected = null"
-    >
-      <div class="max-h-full w-full max-w-md overflow-y-auto " :class="reverse ? '' : 'md:max-w-5xl'">
-        <button type="button" class="mb-2 ml-auto block rounded-full bg-white px-4 py-2 text-xs font-semibold text-forest-800" @click="selected = null">
-          Close
-        </button>
-        <FoodCard v-if="reverse" :key="`food-${selected.id}`" :food="(selected as LocalFood)" />
-        <PlaceCard v-else :key="`place-${selected.id}`" :place="(selected as Place)" horizontal />
-      </div>
-    </div>
-  </Teleport>
+    </Teleport>
   </div>
 </template>
-
-<style scoped>
-.arc {
-  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-}
-</style>  
