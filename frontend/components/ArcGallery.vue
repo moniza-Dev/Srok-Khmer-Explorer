@@ -24,7 +24,7 @@ const cardStyle = (i: number) => {
   const d = offset(i);
   const far = Math.abs(d);
   return {
-    transform: `translateX(${-50 + d * 46}%) perspective(900px) rotateY(${-d * 6}deg) scale(${1 - far * 0.13})`,
+    transform: `translateX(${-50 + d * 34}%) perspective(900px) rotateY(${-d * 6}deg) scale(${1 - far * 0.13})`,
     zIndex: 10 - far,
     opacity: far > 2 ? 0 : 1,
     pointerEvents: far > 2 ? ('none' as const) : ('auto' as const),
@@ -77,7 +77,7 @@ onBeforeUnmount(() => {
       @focusout="paused = false"
     >
       <div
-        class="relative mx-auto h-72 max-w-3xl touch-pan-y select-none overflow-hidden sm:h-80"
+        class="relative mx-auto h-[52vw] max-w-7xl touch-pan-y select-none overflow-hidden sm:h-96"
         @pointerdown="startX = $event.clientX"
         @pointerup="onSwipe"
       >
@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
           v-for="(place, i) in items"
           :key="place.id"
           type="button"
-          class="absolute left-1/2 top-0 h-full w-52 overflow-hidden rounded-2xl bg-forest-50 transition-all duration-500 motion-reduce:transition-none sm:w-60"
+          class="absolute left-1/2 top-0 aspect-[3/2] h-full overflow-hidden rounded-2xl bg-forest-50 transition-all duration-500 motion-reduce:transition-none"
           :style="cardStyle(i)"
           :aria-label="i === active ? `View details for ${place.name}` : `Show ${place.name}`"
           :aria-hidden="Math.abs(offset(i)) > 2"
