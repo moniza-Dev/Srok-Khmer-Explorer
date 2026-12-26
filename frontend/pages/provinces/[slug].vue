@@ -161,6 +161,14 @@ useSeoMeta({
       </section>
 
       <!-- Tabs -->
+      <section v-if="data && data.placesToVisit.length + data.thingsToDo.length" class="container-page pt-10">
+        <ArcGallery
+          :key="slug"
+          :items="[...data.placesToVisit, ...data.thingsToDo]"
+          :title="`Highlights of ${province.name}`"
+        />
+      </section>
+
       <section class="container-page py-12 sm:py-16">
         <div class="flex flex-wrap gap-2 border-b border-forest-700/10 pb-3" role="tablist" aria-label="Province guide">
           <button
