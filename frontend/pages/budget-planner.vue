@@ -100,7 +100,6 @@ useSeoMeta({
               {{ ['🧮', '🛏️', '🍜'][index] }}
             </span>
             <div>
-              <p class="font-mono text-xs font-semibold text-[#D97706]">0{{ index + 1 }}</p>
               <p class="text-sm font-semibold text-forest-900">{{ step.title }}</p>
               <p class="mt-1 text-xs leading-5 text-forest-700/70">{{ step.copy }}</p>
             </div>
