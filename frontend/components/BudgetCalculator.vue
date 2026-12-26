@@ -152,11 +152,39 @@ async function calculate() {
   }
 }
 
+// A guest's plan is kept in this browser tab while they log in or sign up.
+const PLAN_KEY = 'srok-pending-plan';
+
+function keepPlan() {
+  try {
+    sessionStorage.setItem(PLAN_KEY, JSON.stringify({ form, result: result.value, tripName: tripName.value }));
+  } catch {
+    // Storage is blocked: they can still log in and calculate again.
+  }
+}
+
+function restorePlan(): boolean {
+  try {
+    const saved = sessionStorage.getItem(PLAN_KEY);
+    if (!saved) return false;
+    const plan = JSON.parse(saved);
+    Object.assign(form, plan.form);
+    result.value = plan.result;
+    tripName.value = plan.tripName;
+    // Keep it until they are logged in, in case they come back without finishing.
+    if (auth.isLoggedIn) sessionStorage.removeItem(PLAN_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function saveTrip() {
   const recommendation = result.value;
   if (!recommendation || saving.value) return;
 
   if (!auth.isLoggedIn) {
+    keepPlan();
     await navigateTo(`/login?redirect=${encodeURIComponent('/budget-planner')}`);
     return;
   }
@@ -208,7 +236,7 @@ async function saveTrip() {
 }
 
 onMounted(() => {
-  if (props.autoRun) void calculate();
+  if (!restorePlan() && props.autoRun) void calculate();
 });
 </script>
 
