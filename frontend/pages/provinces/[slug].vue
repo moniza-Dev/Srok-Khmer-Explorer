@@ -12,7 +12,7 @@ const { data, pending, error } = await useFetch<ProvinceDetail>(
   { key: `province-${slug}` },
 );
 
-const activeTab = ref<'visit' | 'play' | 'food' | 'tips'>('visit');
+const activeTab = ref<'food' | 'tips'>('food');
 
 const province = computed(() => data.value?.province ?? null);
 
@@ -33,8 +33,6 @@ const mapCenter = computed<[number, number]>(() =>
 );
 
 const tabs = computed(() => [
-  { key: 'visit' as const, label: 'Places to Visit', count: data.value?.placesToVisit.length ?? 0 },
-  { key: 'play' as const, label: 'Things to Do', count: data.value?.thingsToDo.length ?? 0 },
   { key: 'food' as const, label: 'Must-Eat Local Food', count: data.value?.foods.length ?? 0 },
   { key: 'tips' as const, label: 'Travel Tips', count: null },
 ]);
@@ -197,25 +195,7 @@ useSeoMeta({
         </div>
 
         <div class="mt-8">
-          <div v-if="activeTab === 'visit'">
-            <div v-if="(data?.placesToVisit.length ?? 0) > 0" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              <PlaceCard v-for="place in data?.placesToVisit ?? []" :key="place.id" :place="place" />
-            </div>
-            <p v-else class="card px-6 py-10 text-center text-sm text-forest-700/60">
-              No sightseeing spots have been added for this province yet.
-            </p>
-          </div>
-
-          <div v-else-if="activeTab === 'play'">
-            <div v-if="(data?.thingsToDo.length ?? 0) > 0" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              <PlaceCard v-for="place in data?.thingsToDo ?? []" :key="place.id" :place="place" />
-            </div>
-            <p v-else class="card px-6 py-10 text-center text-sm text-forest-700/60">
-              No activities have been added for this province yet.
-            </p>
-          </div>
-
-          <div v-else-if="activeTab === 'food'">
+          <div v-if="activeTab === 'food'">
             <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-temple-50 px-5 py-4">
               <p class="text-sm text-temple-800">
                 Show the Khmer script to your host - it is the easiest way to order the right dish.
