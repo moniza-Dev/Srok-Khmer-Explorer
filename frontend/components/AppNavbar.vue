@@ -42,7 +42,7 @@ function linkClass(active: boolean): string {
 }
 
 const headerClass = computed(() => {
-  if (transparent.value) return 'border-b border-transparent bg-gradient-to-b from-black/70 to-transparent';
+  if (transparent.value) return 'bg-gradient-to-b from-black/70 to-transparent';
   const solid = 'border-b border-slate-200 bg-white';
   return overlay.value ? `${solid} shadow-sm` : `sticky top-0 ${solid}`;
 });
