@@ -11,8 +11,8 @@ const guide = computed(() => (props.horizontal ? getPlaceGuide(props.place) : un
 </script>
 
 <template>
-  <article class="card flex flex-col overflow-hidden" :class="horizontal && 'border-0 md:flex-row'">
-    <div class="relative overflow-hidden" :class="!horizontal ? 'h-36 bg-forest-700' : 'min-h-40 shrink-0 md:w-3/5 md:self-start'">
+  <article class="card flex flex-col overflow-hidden" :class="horizontal && 'border-0'">
+    <div class="relative overflow-hidden" :class="!horizontal ? 'h-36 bg-forest-700' : 'min-h-40 w-full shrink-0'">
       <SafeImage
         :src="place.imageUrl"
         :alt="`${place.name} in Cambodia`"
