@@ -122,7 +122,6 @@ useSeoMeta({
     <section class="cute bg-[whitesmoke]">
       <div class="container-page py-14 sm:py-18">
         <div class="max-w-2xl">
-          <p class="eyebrow">How it works</p>
           <h2 class="section-title mt-2">Tier-based, hotel-aware, honest</h2>
           <p class="mt-3 text-sm leading-7 text-forest-700/70">
             Every step is calculated from your daily rate. Entry fees come out of your activity
