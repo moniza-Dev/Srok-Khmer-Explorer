@@ -131,16 +131,6 @@ useSeoMeta({
           </button>
         </form>
 
-        <div class="mt-8 rounded-xl bg-forest-50 px-4 py-4 text-xs leading-5 text-forest-700/70">
-          <p class="font-semibold text-forest-800">Demo admin account</p>
-          <p class="mt-1">
-            <span class="font-mono">admin@srokkhmer.com</span> ·
-            <span class="font-mono">Admin123!</span>
-          </p>
-          <p class="mt-1 text-forest-700/50">
-            Created with <span class="font-mono">npm run seed:admin</span> in the backend.
-          </p>
-        </div>
 
         <p class="mt-6 text-center text-xs text-forest-700/40">
           <NuxtLink to="/" class="hover:text-forest-700">Back to exploring</NuxtLink>

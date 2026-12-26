@@ -122,7 +122,7 @@ ALTER SESSION SET CURRENT_SCHEMA = SROK;
 cd backend
 cp .env.example .env            # PowerShell: Copy-Item .env.example .env
 npm install
-npm run seed:admin              # creates admin@srokkhmer.com / Admin123!
+npm run seed:admin -- you@example.com "your-strong-password" "Your Name"
 npm run dev                     # http://localhost:3001/api/health
 ```
 
@@ -144,7 +144,6 @@ Production build: `npm run build` then `npm run preview` (or deploy `.output/` t
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@srokkhmer.com` | `Admin123!` |
 | Tourist | Register at `/register` | - |
 
 > Change the admin password and `JWT_SECRET` before exposing the app anywhere.

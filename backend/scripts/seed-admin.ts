@@ -3,7 +3,10 @@ import { closePool, execute, initPool, insertReturningId, query } from '../src/c
 
 async function main(): Promise<void> {
   const email = (process.argv[2] ?? 'admin@srokkhmer.com').trim().toLowerCase();
-  const password = process.argv[3] ?? 'Admin123!';
+  const password = process.argv[3] ?? '';
+  if (password.length < 12) {
+    throw new Error('Usage: npm run seed:admin -- email "password of 12+ characters" "Name"');
+  }
   const name = process.argv[4] ?? 'Srok Khmer Admin';
 
   await initPool();
