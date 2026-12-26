@@ -10,7 +10,7 @@ const {
   data: provinces,
   pending: provincesPending,
   error: provincesError,
-} = await useFetch<Province[]>(`${apiBase}/provinces`, { key: 'home-provinces' });
+} = await useFetch<Province[]>(`${apiBase}/provinces`, { key: 'home-provinces', lazy: true });
 
 const query = ref('');
 const category = ref('');
@@ -171,7 +171,7 @@ useSeoMeta({
         </p>
 
         <div v-else-if="searchPending && !results" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div v-for="index in 3" :key="index" class="card h-64 animate-pulse bg-forest-50/60" />
+          <SkeletonCard v-for="index in 3" :key="index" />
         </div>
 
         <div v-else-if="results" class="mt-8 space-y-10">
@@ -272,7 +272,7 @@ useSeoMeta({
         </div>
 
         <div v-if="provincesPending" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <div v-for="index in 6" :key="index" class="card h-80 animate-pulse bg-white/70" />
+          <SkeletonCard v-for="index in 6" :key="index" />
         </div>
 
         <div v-else-if="provincesError" class="mt-8 card px-6 py-12 text-center">
