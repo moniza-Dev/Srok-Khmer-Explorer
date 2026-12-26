@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import type { Place } from '~/types';
+import { getPlaceGuide } from '~/utils/placeGuides';
 
 const props = withDefaults(defineProps<{ place: Place; showProvince?: boolean; horizontal?: boolean }>(), {
   showProvince: false,
   horizontal: false,
 });
 
-const guide = computed(() => (props.horizontal ? placeGuides[props.place.name] : undefined));
+const guide = computed(() => (props.horizontal ? getPlaceGuide(props.place) : undefined));
 </script>
 
 <template>
-  <article class="card flex flex-col overflow-hidden" :class="horizontal && 'md:flex-row'">
-    <div class="relative overflow-hidden bg-forest-900" :class="!horizontal ? 'h-36' : 'aspect-square shrink-0 md:aspect-auto md:h-auto md:min-h-[28rem] md:w-3/5'">
+  <article class="card flex flex-col overflow-hidden" :class="horizontal && 'border-0 md:flex-row'">
+    <div class="relative overflow-hidden" :class="!horizontal ? 'h-36 bg-forest-700' : 'min-h-40 shrink-0 md:w-3/5 md:self-start'">
       <SafeImage
         :src="place.imageUrl"
         :alt="`${place.name} in Cambodia`"
-        :img-class="`absolute inset-0 h-full w-full ${horizontal ? 'object-contain' : 'object-cover'}`"
+        :img-class="horizontal ? 'block h-auto w-full' : 'h-full w-full object-cover'"
       />
       <FavoriteButton :place-id="place.id" class="absolute bottom-3 right-3" />
       <span class="badge absolute left-3 top-3 bg-forest-900/80 text-cream">
@@ -41,6 +42,7 @@ const guide = computed(() => (props.horizontal ? placeGuides[props.place.name] :
         {{ place.provinceName }}
       </p>
 
+      <h4 v-if="horizontal" class="mt-4 text-sm font-semibold text-forest-800">About this place</h4>
       <p class="mt-2 text-sm leading-6 text-forest-800/70" :class="!horizontal && 'line-clamp-3'">{{ place.description }}</p>
 
       <template v-if="guide">
