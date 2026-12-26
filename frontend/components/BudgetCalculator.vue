@@ -315,10 +315,7 @@ onMounted(() => {
       </p>
     </form>
 
-    <div v-if="loading" class="mt-6 grid gap-6 sm:grid-cols-2" role="status">
-      <span class="sr-only">Calculating your trip</span>
-      <SkeletonCard v-for="index in 4" :key="index" />
-    </div>
+    <AppLoader v-if="loading" />
 
     <div v-else-if="result" class="mt-6 space-y-6">
       <section
