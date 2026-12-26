@@ -12,7 +12,6 @@ const { data, pending, error } = await useFetch<ProvinceDetail>(
   { key: `province-${slug}` },
 );
 
-const activeTab = ref<'food' | 'tips'>('food');
 
 const province = computed(() => data.value?.province ?? null);
 
@@ -32,10 +31,6 @@ const mapCenter = computed<[number, number]>(() =>
   province.value ? [province.value.latitude, province.value.longitude] : [12.5657, 104.991],
 );
 
-const tabs = computed(() => [
-  { key: 'food' as const, label: 'Must-Eat Local Food', count: data.value?.foods.length ?? 0 },
-  { key: 'tips' as const, label: 'Travel Tips', count: null },
-]);
 
 useSeoMeta({
   title: () =>
@@ -158,61 +153,21 @@ useSeoMeta({
         </div>
       </section>
 
-      <!-- Tabs -->
-      <section v-if="data && data.placesToVisit.length + data.thingsToDo.length" class="container-page pt-10">
+      <!-- Places and food arcs together make a circle -->
+      <section v-if="data" class="container-page pt-10">
         <ArcGallery
-          :key="slug"
+          v-if="data.placesToVisit.length + data.thingsToDo.length"
+          :key="`places-${slug}`"
           :items="[...data.placesToVisit, ...data.thingsToDo]"
           :title="`Highlights of ${province.name}`"
         />
+        <ArcGallery v-if="data.foods.length" :key="`food-${slug}`" :items="data.foods" title="Must-eat local food" reverse>
+          <button type="button" class="btn-gold !py-2 text-xs" @click="openPhrasebook">Open phrasebook</button>
+        </ArcGallery>
       </section>
 
       <section class="container-page py-12 sm:py-16">
-        <div class="flex flex-wrap gap-2 border-b border-forest-700/10 pb-3" role="tablist" aria-label="Province guide">
-          <button
-            v-for="tab in tabs"
-            :key="tab.key"
-            type="button"
-            role="tab"
-            :aria-selected="activeTab === tab.key"
-            class="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition"
-            :class="
-              activeTab === tab.key
-                ? 'bg-forest-700 text-cream shadow-soft'
-                : 'bg-white text-forest-700/70 hover:bg-forest-50 hover:text-forest-800'
-            "
-            @click="activeTab = tab.key"
-          >
-            {{ tab.label }}
-            <span
-              v-if="tab.count !== null"
-              class="rounded-full px-1.5 py-0.5 text-[10px]"
-              :class="activeTab === tab.key ? 'bg-white/15 text-cream' : 'bg-forest-700/5 text-forest-700/60'"
-            >
-              {{ tab.count }}
-            </span>
-          </button>
-        </div>
-
-        <div class="mt-8">
-          <div v-if="activeTab === 'food'">
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-temple-50 px-5 py-4">
-              <p class="text-sm text-temple-800">
-                Show the Khmer script to your host - it is the easiest way to order the right dish.
-              </p>
-              <button type="button" class="btn-gold !py-2 text-xs" @click="openPhrasebook">
-                Open phrasebook
-              </button>
-            </div>
-            <div v-if="(data?.foods.length ?? 0) > 0" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              <FoodCard v-for="food in data?.foods ?? []" :key="food.id" :food="food" />
-            </div>
-            <p v-else class="card px-6 py-10 text-center text-sm text-forest-700/60">
-              No local dishes have been added for this province yet.
-            </p>
-          </div>
-
-          <div v-else class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
             <div class="card p-6">
               <p class="eyebrow">Travel tips</p>
               <h2 class="mt-2 font-sans text-xl font-semibold text-forest-800">Know before you go</h2>
@@ -240,7 +195,6 @@ useSeoMeta({
               </div>
             </div>
           </div>
-        </div>
       </section>
     </div>
   </div>
