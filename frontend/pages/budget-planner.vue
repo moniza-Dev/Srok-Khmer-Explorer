@@ -66,7 +66,6 @@ useSeoMeta({
     <section class="cute bg-[whitesmoke] text-forest-900">
       <div class="container-page grid gap-10 py-14 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div>
-          <p class="inline-block rounded-full bg-white px-4 py-1.5 text-xs font-bold text-rose-500">🐘 Budget planner</p>
           <h1 class="mt-3 max-w-2xl font-display text-4xl font-bold leading-tight sm:text-5xl">
             Know what your Cambodia trip really costs 🌴
           </h1>

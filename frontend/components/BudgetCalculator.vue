@@ -320,7 +320,6 @@ onMounted(() => {
         v-if="!compact && result.itinerary?.days?.length"
         class="rounded-2xl border border-temple-200 bg-white p-5 shadow-soft sm:p-6"
       >
-        <p class="eyebrow">Your trip at a glance</p>
         <h2 class="section-title mt-1">Where you will go</h2>
         <ol class="mt-4 grid gap-4" :class="glance.length > 1 ? 'md:grid-cols-2' : ''">
           <li v-for="(leg, index) in glance" :key="leg.provinceSlug" class="rounded-2xl bg-forest-50/70 p-5">
