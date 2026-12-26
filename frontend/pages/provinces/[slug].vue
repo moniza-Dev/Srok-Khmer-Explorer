@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MapMarker, ProvinceDetail } from '~/types';
+import { shortSeason } from '~/utils/shortSeason';
 
 const route = useRoute();
 const config = useRuntimeConfig();
@@ -86,7 +87,7 @@ useSeoMeta({
 
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <span class="badge bg-temple-500/20 text-temple-200">{{ province.region }}</span>
-            <span class="badge bg-white/10 text-cream/80">{{ province.bestSeason }}</span>
+            <span class="badge bg-white/10 text-cream/80">{{ shortSeason(province.bestSeason) }}</span>
           </div>
 
           <h1 class="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight sm:text-5xl">
@@ -118,52 +119,56 @@ useSeoMeta({
             <div>
               <p class="eyebrow">At a glance</p>
               <dl class="mt-4 space-y-3 text-sm">
-                <div class="flex items-start justify-between gap-4">
+                <div class="flex items-baseline justify-between gap-4">
                   <dt class="text-forest-700/60">Region</dt>
-                  <dd class="text-right font-semibold text-forest-800">{{ province.region }}</dd>
+                  <dd class="max-w-[60%] text-right font-semibold text-forest-800">{{ province.region }}</dd>
                 </div>
-                <div class="flex items-start justify-between gap-4">
+                <div class="flex items-baseline justify-between gap-4">
                   <dt class="text-forest-700/60">Best season</dt>
-                  <dd class="text-right font-semibold text-forest-800">{{ province.bestSeason }}</dd>
+                  <dd class="max-w-[60%] text-right font-semibold text-forest-800">{{ shortSeason(province.bestSeason) }}</dd>
                 </div>
-                <div class="flex items-start justify-between gap-4">
+                <div class="flex items-baseline justify-between gap-4">
                   <dt class="text-forest-700/60">Coordinates</dt>
-                  <dd class="text-right font-semibold text-forest-800">
+                  <dd class="max-w-[60%] text-right font-semibold text-forest-800">
                     {{ province.latitude.toFixed(4) }}, {{ province.longitude.toFixed(4) }}
                   </dd>
                 </div>
-                <div class="flex items-start justify-between gap-4">
+                <div class="flex items-baseline justify-between gap-4">
                   <dt class="text-forest-700/60">Sights &amp; activities</dt>
-                  <dd class="text-right font-semibold text-forest-800">
+                  <dd class="max-w-[60%] text-right font-semibold text-forest-800">
                     {{ (data?.placesToVisit.length ?? 0) + (data?.thingsToDo.length ?? 0) }}
                   </dd>
                 </div>
-                <div class="flex items-start justify-between gap-4">
+                <div class="flex items-baseline justify-between gap-4">
                   <dt class="text-forest-700/60">Local dishes</dt>
-                  <dd class="text-right font-semibold text-forest-800">{{ data?.foods.length ?? 0 }}</dd>
+                  <dd class="max-w-[60%] text-right font-semibold text-forest-800">{{ data?.foods.length ?? 0 }}</dd>
                 </div>
               </dl>
             </div>
 
-            <div class="mt-6 rounded-xl bg-white px-4 py-3 text-xs leading-5 text-forest-700/70">
-              Map pins show every attraction in this province. Distances are easiest by tuk-tuk or
-              rented scooter.
-            </div>
+            <p class="mt-6 flex items-center gap-2 border-t border-stone-200/70 pt-4 text-xs text-stone-500">
+              <span aria-hidden="true">ⓘ</span>
+              <span>Map pins show every attraction in this province. Distances are easiest by tuk-tuk or
+              rented scooter.</span>
+            </p>
           </div>
         </div>
       </section>
 
-      <!-- Places and food arcs together make a circle -->
-      <section v-if="data" class="container-page pt-10">
+      <section v-if="data && data.placesToVisit.length + data.thingsToDo.length" class="container-page py-12">
         <ArcGallery
-          v-if="data.placesToVisit.length + data.thingsToDo.length"
-          :key="`places-${slug}`"
+          :key="slug"
           :items="[...data.placesToVisit, ...data.thingsToDo]"
           :title="`Highlights of ${province.name}`"
-        />
-        <ArcGallery v-if="data.foods.length" :key="`food-${slug}`" :items="data.foods" title="Must-eat local food" reverse>
-          <button type="button" class="btn-gold !py-2 text-xs" @click="openPhrasebook">Open phrasebook</button>
+          @phrasebook="openPhrasebook"
+        >
+          <p class="mt-1 text-2xl font-semibold text-forest-800">{{ province.name }}</p>
         </ArcGallery>
+      </section>
+
+      <section v-if="data?.foods.length" class="container-page py-12">
+        <h2 class="mb-8 text-center text-2xl font-semibold text-forest-800">Must-eat local food</h2>
+        <DishGrid :key="slug" :foods="data.foods" />
       </section>
 
       <section class="container-page py-12 sm:py-16">
