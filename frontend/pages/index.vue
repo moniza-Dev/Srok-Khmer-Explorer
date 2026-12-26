@@ -335,7 +335,7 @@ useSeoMeta({
     </section>
 
     <!-- Phrasebook teaser -->
-    <section class="pb-16 sm:pb-20">
+    <section id="food" class="scroll-mt-24 pb-16 sm:pb-20">
       <div class="container-page">
         <div class="relative overflow-hidden rounded-3xl bg-forest-800 px-6 py-10 text-cream sm:px-10 lg:px-14">
           <div class="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-temple-500/15 blur-2xl" aria-hidden="true" />
