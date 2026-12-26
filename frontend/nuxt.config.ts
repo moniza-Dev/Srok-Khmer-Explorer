@@ -11,6 +11,11 @@ export default defineNuxtConfig({
 
   css: ['leaflet/dist/leaflet.css'],
 
+  // Forwards /api to the backend, so only one public link is needed.
+  routeRules: {
+    '/api/**': { proxy: 'http://localhost:3001/api/**' },
+  },
+
   runtimeConfig: {
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:3001/api',
