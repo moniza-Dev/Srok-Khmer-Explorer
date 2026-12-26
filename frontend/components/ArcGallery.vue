@@ -109,11 +109,11 @@ onBeforeUnmount(() => {
       :aria-label="selected.name"
       @click.self="selected = null"
     >
-      <div class="max-h-full w-full max-w-md overflow-y-auto">
+      <div class="max-h-full w-full max-w-md overflow-y-auto md:max-w-3xl">
         <button type="button" class="mb-2 ml-auto block rounded-full bg-white px-4 py-2 text-xs font-semibold text-forest-800" @click="selected = null">
           Close
         </button>
-        <PlaceCard :key="selected.id" :place="selected" />
+        <PlaceCard :key="selected.id" :place="selected" horizontal />
       </div>
     </div>
   </Teleport>

@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import type { Place } from '~/types';
 
-withDefaults(defineProps<{ place: Place; showProvince?: boolean }>(), { showProvince: false });
+withDefaults(defineProps<{ place: Place; showProvince?: boolean; horizontal?: boolean }>(), {
+  showProvince: false,
+  horizontal: false,
+});
 </script>
 
 <template>
-  <article class="card flex flex-col overflow-hidden">
-    <div class="relative h-36 overflow-hidden bg-forest-700">
+  <article class="card flex flex-col overflow-hidden" :class="horizontal && 'md:flex-row'">
+    <div class="relative h-36 overflow-hidden bg-forest-700" :class="horizontal && 'h-52 md:h-auto md:min-h-[22rem] md:w-1/2'">
       <SafeImage
         :src="place.imageUrl"
         :alt="`${place.name} in Cambodia`"
-        img-class="h-full w-full object-cover"
+        img-class="absolute inset-0 h-full w-full object-cover"
       />
       <FavoriteButton :place-id="place.id" class="absolute bottom-3 right-3" />
       <span class="badge absolute left-3 top-3 bg-forest-900/80 text-cream">
@@ -24,7 +27,7 @@ withDefaults(defineProps<{ place: Place; showProvince?: boolean }>(), { showProv
       </span>
     </div>
 
-    <div class="flex flex-1 flex-col p-5">
+    <div class="flex flex-1 flex-col p-5" :class="horizontal && 'md:p-8'">
       <div class="flex items-start justify-between gap-3">
         <h3 class="font-sans text-lg font-semibold leading-snug text-forest-800">{{ place.name }}</h3>
         <span class="badge shrink-0" :class="tierBadgeClasses(place.budgetTier)">
@@ -36,7 +39,7 @@ withDefaults(defineProps<{ place: Place; showProvince?: boolean }>(), { showProv
         {{ place.provinceName }}
       </p>
 
-      <p class="mt-2 line-clamp-3 text-sm leading-6 text-forest-800/70">{{ place.description }}</p>
+      <p class="mt-2 text-sm leading-6 text-forest-800/70" :class="!horizontal && 'line-clamp-3'">{{ place.description }}</p>
 
       <StarRating :place-id="place.id" />
 
