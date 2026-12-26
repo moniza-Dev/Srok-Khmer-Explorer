@@ -314,8 +314,8 @@ useSeoMeta({
     <!-- Budget -->
     <section id="budget" class="scroll-mt-24 py-16 sm:py-20">
       <div class="container-page">
-        <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-          <div class="lg:sticky lg:top-28">
+        <div class="space-y-8">
+          <div class="max-w-2xl">
             <h2 class="section-title mt-3">Tell us your budget. We will shape the trip.</h2>
             <p class="mt-4 text-sm leading-7 text-forest-800/70">
               Enter a total budget and trip length. We calculate a daily USD and riel allowance,
