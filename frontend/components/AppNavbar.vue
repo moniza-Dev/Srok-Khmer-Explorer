@@ -26,10 +26,12 @@ function isActive(path: string): boolean {
   return route.path === path || route.path.startsWith(`${path}/`);
 }
 
+const transparent = computed(() => overlay.value && !scrolled.value);
+
 function linkClass(active: boolean): string {
   const base =
     'border-b py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition whitespace-nowrap';
-  if (overlay.value) {
+  if (transparent.value) {
     return `${base} ${active ? 'border-white text-white' : 'border-transparent text-white/70 hover:text-white'}`;
   }
   return `${base} ${
@@ -40,10 +42,9 @@ function linkClass(active: boolean): string {
 }
 
 const headerClass = computed(() => {
-  if (!overlay.value) return 'sticky top-0 border-b border-forest-700/10 bg-cream/90 backdrop-blur';
-  return scrolled.value
-    ? 'border-b border-white/10 bg-forest-900/95 shadow-lg backdrop-blur'
-    : 'border-b border-transparent bg-transparent';
+  if (transparent.value) return 'border-b border-transparent bg-gradient-to-b from-black/70 to-transparent';
+  const solid = 'border-b border-slate-200 bg-white';
+  return overlay.value ? `${solid} shadow-sm` : `sticky top-0 ${solid}`;
 });
 
 const topBarClass = computed(() =>
@@ -51,12 +52,12 @@ const topBarClass = computed(() =>
 );
 
 const logInClass = computed(() =>
-  overlay.value
+  transparent.value
     ? 'border border-white/40 text-white hover:bg-white/10'
     : 'border border-forest-700/20 bg-white/80 text-forest-700 hover:bg-white',
 );
 const signUpClass = computed(() =>
-  overlay.value
+  transparent.value
     ? 'bg-white text-forest-900 hover:bg-temple-400'
     : 'bg-forest-700 text-cream hover:bg-forest-600',
 );
@@ -116,7 +117,7 @@ watch(
             <template v-if="auth.isLoggedIn">
               <span
                 class="max-w-[9rem] truncate text-xs font-semibold"
-                :class="overlay ? 'text-white/80' : 'text-forest-700/70'"
+                :class="transparent ? 'text-white/80' : 'text-forest-700/70'"
               >
                 {{ auth.user?.name }}
               </span>
@@ -142,7 +143,7 @@ watch(
           <button
             type="button"
             class="grid h-10 w-10 place-items-center rounded-full transition xl:hidden"
-            :class="overlay ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-forest-700/5 text-forest-700 hover:bg-forest-700/10'"
+            :class="transparent ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-forest-700/5 text-forest-700 hover:bg-forest-700/10'"
             :aria-expanded="mobileOpen"
             aria-label="Toggle navigation menu"
             @click="mobileOpen = !mobileOpen"

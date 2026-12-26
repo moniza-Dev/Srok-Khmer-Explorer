@@ -11,7 +11,6 @@ export default defineNuxtConfig({
 
   css: ['leaflet/dist/leaflet.css'],
 
-  // Forwards /api to the backend, so only one public link is needed.
   routeRules: {
     '/api/**': { proxy: 'http://localhost:3001/api/**' },
   },
@@ -44,7 +43,7 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Kuntumruy+Pro:wght@300..700&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Kantumruy+Pro:wght@300..700&display=swap',
         },
       ],
     },

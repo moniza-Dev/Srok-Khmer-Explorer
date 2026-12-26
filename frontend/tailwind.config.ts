@@ -54,11 +54,11 @@ export default <Partial<Config>>{
       },
       fontFamily: {
         // English: Google Sans. Khmer glyphs are not in Google Sans, so the
-        // browser falls back per-character to Kuntumruy Pro.
-        hero: ['"Google Sans"', '"Kuntumruy Pro"', 'system-ui', 'sans-serif'],
-        display: ['"Google Sans"', '"Kuntumruy Pro"', 'system-ui', 'sans-serif'],
-        sans: ['"Google Sans"', '"Kuntumruy Pro"', 'system-ui', 'sans-serif'],
-        khmer: ['"Kuntumruy Pro"', '"Khmer UI"', 'sans-serif'],
+        // browser falls back per-character to Kantumruy Pro.
+        hero: ['"Google Sans"', '"Kantumruy Pro"', 'system-ui', 'sans-serif'],
+        display: ['"Google Sans"', '"Kantumruy Pro"', 'system-ui', 'sans-serif'],
+        sans: ['"Google Sans"', '"Kantumruy Pro"', 'system-ui', 'sans-serif'],
+        khmer: ['"Kantumruy Pro"', '"Khmer UI"', 'sans-serif'],
       },
       boxShadow: {
         soft: '0 10px 30px -12px rgba(27, 67, 50, 0.25)',

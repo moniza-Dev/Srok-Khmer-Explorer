@@ -20,6 +20,20 @@ const searchPending = ref(false);
 const searchError = ref('');
 const searchRan = ref(false);
 
+const REGIONS = ['All', 'Northwest', 'Central', 'South Coast', 'Gulf Islands', 'Northeast'];
+const REGION_GROUP: Record<string, string> = { North: 'Northwest', 'Southwest Coast': 'South Coast' };
+const region = ref('All');
+const showAllProvinces = ref(false);
+const inRegion = computed(() =>
+  (provinces.value ?? []).filter(
+    (p) => region.value === 'All' || (REGION_GROUP[p.region] ?? p.region) === region.value,
+  ),
+);
+const shownProvinces = computed(() => (showAllProvinces.value ? inRegion.value : inRegion.value.slice(0, 6)));
+
+const selectedId = ref<number | null>(null);
+const selected = computed(() => provinces.value?.find((p) => p.id === selectedId.value));
+
 const searchActive = computed(() => searchRan.value);
 const hasFilters = computed(() => Boolean(query.value.trim() || category.value || budgetTier.value));
 
@@ -210,7 +224,19 @@ useSeoMeta({
     <p class="mt-3 text-sm text-forest-700/70">Tap a pin to explore a province.</p>
 
     <div class="mt-8 overflow-hidden rounded-3xl bg-white p-2">
-      <CambodiaMap :markers="mapMarkers" height-class="h-[420px]" />
+      <div class="relative isolate">
+        <CambodiaMap :markers="mapMarkers" height-class="h-[420px]" no-popup @select="selectedId = $event" />
+        <div v-if="selected" class="absolute bottom-8 right-3 z-[1000] w-56 overflow-hidden rounded-2xl bg-white text-left shadow-xl">
+          <button type="button" class="absolute right-2 top-2 z-10 h-7 w-7 rounded-full bg-white" aria-label="Close" @click="selectedId = null">✕</button>
+          <SafeImage :src="selected.imageUrl ?? ''" :alt="selected.name" class="h-24 w-full object-cover" />
+          <div class="p-3">
+            <p class="eyebrow">{{ selected.region }}</p>
+            <p class="font-semibold text-forest-900">{{ selected.name }}</p>
+            <p class="line-clamp-1 text-xs text-forest-700/70">{{ selected.description }}</p>
+            <NuxtLink :to="`/provinces/${selected.slug}`" class="btn-gold mt-2 w-full !py-1.5 text-xs">Explore Province →</NuxtLink>
+          </div>
+        </div>
+      </div>
     </div>
 
     <details class="mt-5">
@@ -260,12 +286,28 @@ useSeoMeta({
           </p>
         </div>
 
-        <div v-else class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-else>
+          <div class="mt-6 flex gap-2 overflow-x-auto pb-1">
+            <button
+              v-for="name in REGIONS"
+              :key="name"
+              type="button"
+              class="whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold"
+              :class="region === name ? 'bg-forest-900 text-white' : 'bg-white text-forest-800'"
+              @click="region = name; showAllProvinces = false"
+            >{{ name }}</button>
+          </div>
+          <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <ProvinceCard
-            v-for="province in provinces ?? []"
+            v-for="province in shownProvinces"
+            class="transition-all hover:-translate-y-1"
             :key="province.id"
             :province="province"
           />
+          </div>
+          <button v-if="inRegion.length > 6" type="button" class="btn-outline mx-auto mt-8 flex" @click="showAllProvinces = !showAllProvinces">
+            {{ showAllProvinces ? 'Show fewer' : `View all ${inRegion.length} provinces` }}
+          </button>
         </div>
       </div>
     </section>

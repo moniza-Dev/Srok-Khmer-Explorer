@@ -227,6 +227,17 @@ onMounted(() => {
             step="any"
             required
           />
+          <input v-model.number="form.totalBudgetUsd" type="range" min="50" max="3000" step="50" class="mt-2 w-full accent-temple-500" aria-label="Budget slider" />
+          <div class="mt-1 flex flex-wrap gap-1.5">
+            <button
+              v-for="amount in [300, 600, 1200, 2000]"
+              :key="amount"
+              type="button"
+              class="rounded-full px-3 py-1 text-xs font-semibold"
+              :class="form.totalBudgetUsd === amount ? 'bg-forest-900 text-white' : 'bg-forest-50 text-forest-800'"
+              @click="form.totalBudgetUsd = amount"
+            >${{ amount.toLocaleString('en-US') }}</button>
+          </div>
         </div>
         <div>
           <label for="budget-days" class="label">Days</label>

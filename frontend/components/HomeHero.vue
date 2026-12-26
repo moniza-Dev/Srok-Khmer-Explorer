@@ -218,7 +218,7 @@ onBeforeUnmount(stop);
     <TransitionGroup
       tag="div"
       name="stack"
-      class="absolute bottom-[8.5rem] left-[46%] right-0 z-10 hidden h-[15.5rem] gap-4 overflow-hidden md:flex lg:left-[52%]"
+      class="absolute bottom-[10.5rem] left-[46%] right-0 z-10 hidden h-[15.5rem] gap-4 overflow-hidden md:flex lg:left-[52%]"
     >
       <button
         v-for="({ province, key }, index) in upcoming"
@@ -277,12 +277,9 @@ onBeforeUnmount(stop);
           <NuxtLink
             v-if="current"
             :to="`/provinces/${current.slug}`"
-            class="mt-6 grid h-11 w-11 place-items-center rounded-full border border-white/50 text-white transition hover:border-white hover:bg-white hover:text-forest-900"
-            :aria-label="`Explore ${current.name}`"
+            class="mt-6 inline-flex rounded-full bg-temple-400 px-6 py-3 text-sm font-semibold text-forest-900 transition hover:bg-white"
           >
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            Explore {{ current.name }} →
           </NuxtLink>
         </div>
       </Transition>

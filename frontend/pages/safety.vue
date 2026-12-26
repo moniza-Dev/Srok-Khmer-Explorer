@@ -15,6 +15,12 @@ const tips = [
 ];
 
 const showAll = ref(false);
+const travelTips = [
+  ['🛺 Getting around', 'Ride apps such as PassApp and Grab show the price before you go, in the cities they cover.'],
+  ['💵 Cash & ATMs', 'Carry clean, untorn US dollar notes. Small change often comes back in riel.'],
+  ['🛕 Temple etiquette', 'Cover your shoulders and knees, and take off shoes where asked.'],
+  ['📱 SIM & internet', 'Buy a local SIM or eSIM on arrival. Bring your passport to register it.'],
+];
 const mapUrl = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
@@ -40,10 +46,11 @@ useSeoMeta({ title: 'Tourist Safety - Srok Khmer Explorer' });
             class="flex items-center gap-4 rounded-3xl bg-white p-4"
           >
             <span class="grid h-12 w-12 place-items-center rounded-full bg-rose-50 text-2xl" aria-hidden="true">{{ contact.icon }}</span>
-            <span>
+            <span class="flex-1">
               <span class="block text-xl font-bold text-forest-900">{{ contact.number }}</span>
               <span class="block text-xs text-forest-700/70">{{ contact.en }} · <span lang="km">{{ contact.km }}</span></span>
             </span>
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest-900 text-white" aria-hidden="true">📞</span>
           </a>
         </div>
       </section>
@@ -82,6 +89,16 @@ useSeoMeta({ title: 'Tourist Safety - Srok Khmer Explorer' });
           </template>
         </div>
         <p class="mt-3 text-xs text-forest-700/60">Opens Google Maps. Results come from Google, so call ahead if you can.</p>
+      </section>
+
+      <section>
+        <h2 class="font-semibold text-forest-900">Practical travel tips</h2>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          <div v-for="[title, text] in travelTips" :key="title" class="rounded-3xl bg-white p-4">
+            <p class="font-semibold text-forest-900">{{ title }}</p>
+            <p class="mt-1 text-sm text-forest-700/70">{{ text }}</p>
+          </div>
+        </div>
       </section>
     </div>
   </div>

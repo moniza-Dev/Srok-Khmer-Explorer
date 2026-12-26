@@ -2,8 +2,10 @@
 import type { LayerGroup, Map as LeafletMap } from 'leaflet';
 import type { MapMarker } from '~/types';
 
+const emit = defineEmits<{ (e: 'select', id: number): void }>();
 const props = withDefaults(
   defineProps<{
+    noPopup?: boolean;
     markers: MapMarker[];
     center?: [number, number];
     zoom?: number;
@@ -77,7 +79,11 @@ function renderMarkers() {
           ${sublabel}
           ${link}
         </div>`,
-      );
+      )
+      .on('click', (event) => {
+        emit('select', Number(marker.id));
+        if (props.noPopup) event.target.closePopup();
+      });
   }
 
   if (props.markers.length > 1) {
