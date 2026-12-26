@@ -98,7 +98,7 @@ useSeoMeta({
           </p>
 
           <div class="mt-6 flex flex-wrap gap-3">
-            <NuxtLink to="/budget-planner" class="btn-gold">Plan a trip here</NuxtLink>
+            <NuxtLink :to="`/budget-planner?province=${slug}`" class="btn-gold">Plan a trip here</NuxtLink>
             <button type="button" class="btn !border !border-white/20 !text-cream hover:!bg-white/10" @click="openPhrasebook">
               Khmer food phrasebook
             </button>

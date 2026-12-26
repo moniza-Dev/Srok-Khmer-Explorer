@@ -8,6 +8,7 @@ const props = withDefaults(
     initialDays?: number;
     initialHotel?: boolean;
     autoRun?: boolean;
+    initialProvince?: string;
   }>(),
   {
     compact: false,
@@ -15,17 +16,30 @@ const props = withDefaults(
     initialDays: 5,
     initialHotel: true,
     autoRun: false,
+    initialProvince: '',
   },
 );
 
+const emit = defineEmits<{ daily: [rate: number] }>();
 const api = useApi();
+const config = useRuntimeConfig();
+const { data: provinces } = useFetch<{ slug: string; name: string }[]>(`${config.public.apiBase}/provinces`, {
+  key: 'planner-provinces',
+  lazy: true,
+});
 const auth = useAuthStore();
 
 const form = reactive({
   totalBudgetUsd: props.initialBudget,
   days: props.initialDays,
   includeHotel: props.initialHotel,
+  provinceSlug: props.initialProvince,
 });
+const dailyRate = computed(() => {
+  const rate = Number(form.totalBudgetUsd) / Number(form.days);
+  return Number.isFinite(rate) && rate > 0 ? rate : 0;
+});
+watch(dailyRate, (rate) => emit('daily', rate), { immediate: true });
 
 const result = ref<BudgetRecommendation | null>(null);
 const loading = ref(false);
@@ -139,6 +153,7 @@ async function calculate() {
         totalBudgetUsd: budget,
         days,
         includeHotel: form.includeHotel,
+        provinceSlug: form.provinceSlug || undefined,
       },
     });
     if (!tripName.value) {
@@ -243,68 +258,61 @@ onMounted(() => {
 <template>
   <div>
     <form class="card p-5 sm:p-6" @submit.prevent="calculate">
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+      <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-12">
+        <div class="md:col-span-4">
           <label for="budget-total" class="label">Total budget (USD)</label>
-          <input
-            id="budget-total"
-            v-model.number="form.totalBudgetUsd"
-            class="input"
-            type="number"
-            min="1"
-            step="any"
-            required
-          />
-          <input v-model.number="form.totalBudgetUsd" type="range" min="50" max="3000" step="50" class="mt-2 w-full accent-temple-500" aria-label="Budget slider" />
-          <div class="mt-1 flex flex-wrap gap-1.5">
+          <div class="relative">
+            <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-forest-700/50">$</span>
+            <input id="budget-total" v-model.number="form.totalBudgetUsd" class="input !pl-8" type="number" min="1" step="any" required />
+          </div>
+          <div class="mt-2 flex flex-wrap gap-1.5">
             <button
               v-for="amount in [300, 600, 1200, 2000]"
               :key="amount"
               type="button"
               class="rounded-full px-3 py-1 text-xs font-semibold"
               :class="form.totalBudgetUsd === amount ? 'bg-forest-900 text-white' : 'bg-forest-50 text-forest-800'"
+              :aria-pressed="form.totalBudgetUsd === amount"
               @click="form.totalBudgetUsd = amount"
             >${{ amount.toLocaleString('en-US') }}</button>
           </div>
         </div>
-        <div>
+        <div class="md:col-span-4">
           <label for="budget-days" class="label">Days</label>
-          <input
-            id="budget-days"
-            v-model.number="form.days"
-            class="input"
-            type="number"
-            min="1"
-            max="60"
-            step="1"
-            required
-          />
+          <input id="budget-days" v-model.number="form.days" class="input" type="number" min="1" max="60" step="1" required />
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            <button
+              v-for="n in [3, 5, 7, 14]"
+              :key="n"
+              type="button"
+              class="rounded-full px-3 py-1 text-xs font-semibold"
+              :class="form.days === n ? 'bg-forest-900 text-white' : 'bg-forest-50 text-forest-800'"
+              :aria-pressed="form.days === n"
+              @click="form.days = n"
+            >{{ n }} days</button>
+          </div>
         </div>
-        <div class="flex items-end pb-1.5">
+        <div class="md:col-span-4">
+          <label for="budget-province" class="label">Focus province (optional)</label>
+          <select id="budget-province" v-model="form.provinceSlug" class="input">
+            <option value="">All Cambodia (Best route)</option>
+            <option v-for="p in provinces ?? []" :key="p.slug" :value="p.slug">{{ p.name }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200/80 pt-4">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
           <label class="flex cursor-pointer items-center gap-3 text-sm font-medium text-forest-700">
-            <input
-              v-model="form.includeHotel"
-              type="checkbox"
-              class="h-4 w-4 rounded border-forest-700/30 accent-temple-500"
-            />
+            <input v-model="form.includeHotel" type="checkbox" class="h-4 w-4 rounded border-forest-700/30 accent-temple-500" />
             Include hotel nights
           </label>
+          <p v-if="dailyRate" class="text-sm text-forest-700/60" aria-live="polite">
+            Est. ${{ Math.round(dailyRate).toLocaleString('en-US') }} / day · {{ Math.round(dailyRate * 4000).toLocaleString('en-US') }} KHR
+          </p>
         </div>
-        <div class="flex items-end">
-          <button type="submit" class="btn-gold w-full" :disabled="loading">
-            <svg
-              v-if="loading"
-              class="h-4 w-4 animate-spin"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="3"
-            >
-              <path d="M12 3a9 9 0 1 1-9 9" stroke-linecap="round" />
-            </svg>
-            {{ loading ? 'Calculating' : 'Calculate trip' }}
-          </button>
-        </div>
+        <button type="submit" class="btn-gold" :disabled="loading">
+          {{ loading ? 'Calculating' : 'Calculate trip' }}
+        </button>
       </div>
       <p class="mt-3 text-xs leading-5 text-forest-700/50">
         1 USD = 4,000 KHR. When hotel nights are included, a tier-based hotel reserve is subtracted

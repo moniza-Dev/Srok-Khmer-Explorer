@@ -34,6 +34,7 @@ export interface BudgetInput {
   totalBudgetUsd: number;
   days: number;
   includeHotel: boolean;
+  provinceSlug?: string;
 }
 
 export interface SpendingLine {
@@ -161,7 +162,10 @@ export async function buildRecommendation(input: BudgetInput): Promise<BudgetRec
     foodDailyUsd: breakdown.food.usd,
     activitiesDailyUsd: breakdown.activities.usd,
     transportDailyUsd: breakdown.transport.usd,
-    provinces,
+    // Stay in the chosen province; an unknown slug falls back to all of Cambodia.
+    provinces: provinces.some((p) => p.slug === input.provinceSlug)
+      ? provinces.filter((p) => p.slug === input.provinceSlug)
+      : provinces,
     places,
     foods,
     hotels,

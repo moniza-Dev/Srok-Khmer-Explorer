@@ -12,6 +12,15 @@ const initialDays =
 const initialHotel = !(route.query.hotel === '0' || route.query.hotel === 'false');
 const autoRun = Boolean(route.query.budget || route.query.days);
 
+const initialProvince = typeof route.query.province === 'string' ? route.query.province : '';
+
+const dailyRate = ref(initialBudget / initialDays);
+const matchedTier = computed<BudgetTier | ''>(() => {
+  const rate = dailyRate.value;
+  if (!rate) return '';
+  return rate < 35 ? 'budget' : rate <= 80 ? 'comfort' : 'premium';
+});
+
 const tierCards: { tier: BudgetTier; label: string; range: string; example: string; copy: string }[] = [
   {
     tier: 'budget',
@@ -67,7 +76,7 @@ useSeoMeta({
       <div class="container-page grid gap-10 py-14 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div>
           <h1 class="mt-3 max-w-2xl font-display text-4xl font-bold leading-tight sm:text-5xl">
-            Know what your Cambodia trip really costs 🌴
+            Know what your Cambodia trip really costs
           </h1>
           <p class="mt-4 max-w-xl text-sm leading-7 text-forest-700/80 sm:text-base">
             Tell us your total budget and how many days you have. Srok Khmer Explorer turns it into
@@ -91,6 +100,7 @@ useSeoMeta({
               {{ ['🧮', '🛏️', '🍜'][index] }}
             </span>
             <div>
+              <p class="font-mono text-xs font-semibold text-[#D97706]">0{{ index + 1 }}</p>
               <p class="text-sm font-semibold text-forest-900">{{ step.title }}</p>
               <p class="mt-1 text-xs leading-5 text-forest-700/70">{{ step.copy }}</p>
             </div>
@@ -105,6 +115,8 @@ useSeoMeta({
         :initial-days="initialDays"
         :initial-hotel="initialHotel"
         :auto-run="autoRun"
+        :initial-province="initialProvince"
+        @daily="dailyRate = $event"
       />
     </section>
 
@@ -124,8 +136,10 @@ useSeoMeta({
           <article
             v-for="tier in tierCards"
             :key="tier.tier"
-            class="card flex flex-col p-6"
+            class="card relative flex flex-col p-6"
+            :class="matchedTier === tier.tier && 'bg-amber-50/30 ring-2 ring-[#D97706]'"
           >
+            <span v-if="matchedTier === tier.tier" class="badge absolute right-4 top-4 bg-[#D97706] text-white">Matches your budget</span>
             <span class="badge self-start" :class="tierBadgeClasses(tier.tier)">{{ tier.range }}</span>
             <h3 class="mt-4 font-display text-2xl font-bold text-forest-800">{{ { budget: '🎒', comfort: '🛺', premium: '💎' }[tier.tier] }} {{ tier.label }}</h3>
             <p class="mt-1 text-xs font-medium uppercase tracking-wide text-forest-700/40">
