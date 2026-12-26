@@ -21,7 +21,8 @@ const cards = computed(() => {
 
 const box = ref<HTMLElement | null>(null);
 const scale = ref(1);
-const angle = ref(0);
+const ring = ref<HTMLElement | null>(null);
+let angle = 0;
 const playing = ref(true);
 const hovered = ref(false);
 const selected = ref<Place | null>(null);
@@ -39,7 +40,9 @@ onMounted(() => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const tick = (time: number) => {
     if (last && playing.value && !hovered.value && !selected.value && !reduce.matches) {
-      angle.value = (angle.value + ((time - last) / 1000) * SPEED) % 360;
+      angle = (angle + ((time - last) / 1000) * SPEED) % 360;
+      // Set the style directly so Vue doesn't re-render every card on each frame.
+      if (ring.value) ring.value.style.transform = `rotate(${angle}deg)`;
     }
     last = time;
     frame = requestAnimationFrame(tick);
@@ -75,8 +78,8 @@ onBeforeUnmount(() => {
       :style="{ marginTop: `${RADIUS * 0.15 * scale}px`, transform: `scale(${scale})` }"
     >
       <div
-        class="absolute left-0 top-0 h-0 w-0"
-        :style="{ transform: `rotate(${angle}deg)` }"
+        ref="ring"
+        class="absolute left-0 top-0 h-0 w-0 will-change-transform"
         @pointerenter="hovered = true"
         @pointerleave="hovered = false"
       >
@@ -109,7 +112,7 @@ onBeforeUnmount(() => {
       :aria-label="selected.name"
       @click.self="selected = null"
     >
-      <div class="max-h-full w-full max-w-md overflow-y-auto md:max-w-3xl">
+      <div class="max-h-full w-full max-w-md overflow-y-auto md:max-w-5xl">
         <button type="button" class="mb-2 ml-auto block rounded-full bg-white px-4 py-2 text-xs font-semibold text-forest-800" @click="selected = null">
           Close
         </button>
