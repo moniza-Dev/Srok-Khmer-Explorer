@@ -3,12 +3,6 @@ import type { LocalFood } from '~/types';
 
 defineProps<{ foods: LocalFood[] }>();
 const selected = ref<LocalFood | null>(null);
-
-const onKey = (event: KeyboardEvent) => {
-  if (event.key === 'Escape') selected.value = null;
-};
-onMounted(() => window.addEventListener('keydown', onKey));
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 </script>
 
 <template>
@@ -30,22 +24,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
       </div>
     </article>
 
-    <Teleport to="body">
-      <div
-        v-if="selected"
-        class="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4"
-        role="dialog"
-        aria-modal="true"
-        :aria-label="selected.name"
-        @click.self="selected = null"
-      >
-        <div class="max-h-full w-full max-w-md overflow-y-auto">
-          <button type="button" class="mb-2 ml-auto block rounded-full bg-white px-4 py-2 text-xs font-semibold text-forest-800" @click="selected = null">
-            Close
-          </button>
-          <FoodCard :key="selected.id" :food="selected" />
-        </div>
-      </div>
-    </Teleport>
+    <FoodModal :food="selected" @close="selected = null" />
   </div>
 </template>
