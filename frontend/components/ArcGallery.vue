@@ -2,7 +2,6 @@
 import type { Place } from '~/types';
 
 const props = defineProps<{ items: Place[]; title: string }>();
-const emit = defineEmits<{ phrasebook: [] }>();
 
 const active = ref(0);
 const paused = ref(false);
@@ -124,7 +123,6 @@ onBeforeUnmount(() => {
     <div class="mx-auto mt-12 w-64 text-center">
       <p class="eyebrow">Discover</p>
       <slot />
-      <button type="button" class="btn-gold mt-3 !py-2 text-xs" @click="emit('phrasebook')">Open phrasebook</button>
     </div>
 
     <Teleport to="body">

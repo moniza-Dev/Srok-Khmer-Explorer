@@ -160,7 +160,6 @@ useSeoMeta({
           :key="slug"
           :items="[...data.placesToVisit, ...data.thingsToDo]"
           :title="`Highlights of ${province.name}`"
-          @phrasebook="openPhrasebook"
         >
           <p class="mt-1 text-2xl font-semibold text-forest-800">{{ province.name }}</p>
         </ArcGallery>
