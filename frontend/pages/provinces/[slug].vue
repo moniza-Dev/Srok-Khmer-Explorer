@@ -160,9 +160,7 @@ useSeoMeta({
           :key="slug"
           :items="[...data.placesToVisit, ...data.thingsToDo]"
           :title="`Highlights of ${province.name}`"
-        >
-          <p class="mt-1 text-2xl font-semibold text-forest-800">{{ province.name }}</p>
-        </ArcGallery>
+        />
       </section>
 
       <section v-if="data?.foods.length" class="container-page py-12">

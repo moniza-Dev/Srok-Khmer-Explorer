@@ -120,10 +120,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="mx-auto mt-12 w-64 text-center">
-      <p class="eyebrow">Discover</p>
-      <slot />
-    </div>
 
     <Teleport to="body">
       <div
