@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { LocalFood } from '~/types';
 
-const props = defineProps<{ food: (LocalFood & { tip?: string }) | null }>();
+const props = defineProps<{ food: (LocalFood) | null }>();
 const emit = defineEmits<{ close: [] }>();
 
 const closeButton = ref<HTMLButtonElement | null>(null);
@@ -14,11 +14,6 @@ const ingredients = computed(() =>
     .filter((item) => item && !/bamboo tube|skewer|clay pot/i.test(item)),
 );
 
-const tip = computed(
-  () =>
-    props.food?.tip ??
-    `Look for it at local markets and food stalls${props.food?.provinceName ? ` in ${props.food.provinceName}` : ''}. Show the Khmer name above to the seller to order it.`,
-);
 
 const onKey = (event: KeyboardEvent) => {
   if (event.key === 'Escape') emit('close');
@@ -86,10 +81,6 @@ watch(
               </ul>
             </template>
 
-            <div class="mt-5 rounded-r-lg border-l-4 border-[#D97706] bg-amber-50/80 p-3">
-              <p class="text-xs font-semibold uppercase tracking-wider text-[#1B4332]">Tasting tip</p>
-              <p class="mt-1 text-sm leading-6 text-stone-600">{{ tip }}</p>
-            </div>
 
             <div class="mt-5 flex items-center justify-between gap-3 border-t border-stone-200/80 pt-4">
               <p class="text-sm font-bold text-[#1B4332]">{{ formatUsd(food.avgPriceUsd) }} average</p>
