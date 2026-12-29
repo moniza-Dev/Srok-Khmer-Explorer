@@ -46,145 +46,95 @@ export function streamTripPdf(res: Response, trip: SavedTripRow, items: TripItem
 
   const dailyUsd = round2(trip.totalBudgetUsd / trip.days);
   const tier = classifyTier(dailyUsd);
+  const LEFT = 48;
+  const WIDTH = 499;
+  const BOTTOM = 770;
 
-  doc.fillColor(FOREST).font('Helvetica-Bold').fontSize(24).text('Srok Khmer Explorer');
-  doc
-    .font('Helvetica')
-    .fontSize(9.5)
-    .fillColor(MUTED)
-    .text('Your Guide to Places to Visit, Fun Activities & Local Food Across Cambodia.');
+  // Start a new page if the next block would not fit on this one.
+  const ensure = (height: number) => {
+    if (doc.y + height > BOTTOM) doc.addPage();
+  };
+  const heading = (title: string) => {
+    ensure(80);
+    doc.font('Helvetica-Bold').fontSize(16).fillColor(FOREST).text(title, LEFT, doc.y, { width: WIDTH });
+    doc.moveDown(0.5);
+  };
+
+  doc.font('Helvetica-Bold').fontSize(24).fillColor(FOREST).text('Srok Khmer Explorer', LEFT);
+  doc.font('Helvetica').fontSize(11).fillColor(MUTED).text('Places, activities and local food across Cambodia');
   doc.moveDown(0.6);
-  doc.moveTo(48, doc.y).lineTo(547, doc.y).lineWidth(2).strokeColor(GOLD).stroke();
+  doc.moveTo(LEFT, doc.y).lineTo(LEFT + WIDTH, doc.y).lineWidth(2).strokeColor(GOLD).stroke();
   doc.moveDown(1);
 
-  doc.font('Helvetica-Bold').fontSize(18).fillColor(FOREST).text(trip.tripName);
-  doc
-    .font('Helvetica')
-    .fontSize(9)
-    .fillColor(MUTED)
-    .text(`Offline travel plan - generated ${new Date().toLocaleDateString('en-GB')}`);
+  doc.font('Helvetica-Bold').fontSize(20).fillColor(FOREST).text(trip.tripName, LEFT, doc.y, { width: WIDTH });
+  doc.font('Helvetica').fontSize(10).fillColor(MUTED).text(`Offline travel plan - generated ${new Date().toLocaleDateString('en-GB')}`);
   doc.moveDown(1);
 
+  // Budget summary: three equal columns.
   const boxTop = doc.y;
-  const boxHeight = 128;
-  doc.roundedRect(48, boxTop, 499, boxHeight, 10).fillAndStroke('#F3F7F4', '#DDE7E1');
+  doc.roundedRect(LEFT, boxTop, WIDTH, 92, 10).fill('#F3F7F4');
+  const stats = [
+    ['PER DAY', `$${dailyUsd.toFixed(2)}`, `about ${Math.round(dailyUsd * 4000).toLocaleString('en-US')} KHR`],
+    ['TOTAL BUDGET', `$${trip.totalBudgetUsd.toFixed(2)}`, `${trip.days} days, ${trip.includeHotel ? 'hotel included' : 'no hotel'}`],
+    ['TRAVEL STYLE', tierLabel(tier), 'Food 40%, fun 35%, transport 25%'],
+  ];
+  stats.forEach(([label, value, note], i) => {
+    const x = LEFT + 16 + i * 163;
+    doc.font('Helvetica-Bold').fontSize(9).fillColor(CLAY).text(label!, x, boxTop + 16, { width: 155 });
+    doc.fontSize(i === 2 ? 13 : 20).fillColor(FOREST).text(value!, x, boxTop + (i === 2 ? 36 : 32), { width: 155 });
+    doc.font('Helvetica').fontSize(9).fillColor(INK).text(note!, x, boxTop + 62, { width: 155 });
+  });
+  doc.y = boxTop + 116;
 
-  doc.fillColor(CLAY).font('Helvetica-Bold').fontSize(8.5).text('BUDGET SUMMARY', 64, boxTop + 14);
-  doc.fillColor(FOREST).font('Helvetica-Bold').fontSize(21).text(`$${dailyUsd.toFixed(2)}`, 64, boxTop + 30);
-  doc.font('Helvetica').fontSize(9).fillColor(MUTED).text('per day', 64, boxTop + 58);
-  doc
-    .font('Helvetica')
-    .fontSize(8.5)
-    .fillColor(MUTED)
-    .text(`approx ${Math.round(dailyUsd * 4000).toLocaleString('en-US')} KHR`, 64, boxTop + 72);
+  heading('Your itinerary');
+  const lastDay = Math.max(trip.days, ...items.map((item) => item.dayNumber));
+  for (let day = 1; day <= lastDay; day += 1) {
+    const list = items.filter((item) => item.dayNumber === day);
+    ensure(70);
+    const bandTop = doc.y;
+    doc.roundedRect(LEFT, bandTop, WIDTH, 24, 6).fill(FOREST);
+    doc.font('Helvetica-Bold').fontSize(12).fillColor('#FFFFFF').text(`Day ${day}`, LEFT + 12, bandTop + 7);
+    doc.y = bandTop + 32;
 
-  doc
-    .font('Helvetica')
-    .fontSize(9)
-    .fillColor(INK)
-    .text(
-      `Total budget: $${trip.totalBudgetUsd.toFixed(2)}     |     Days: ${trip.days}     |     Hotel included: ${trip.includeHotel ? 'Yes' : 'No'}`,
-      300,
-      boxTop + 26,
-      { width: 230 },
-    );
-  doc
-    .font('Helvetica')
-    .fontSize(9)
-    .fillColor(INK)
-    .text(`Traveller tier: ${tierLabel(tier)}`, 300, boxTop + 50, { width: 230 });
-  doc
-    .font('Helvetica')
-    .fontSize(8.5)
-    .fillColor(MUTED)
-    .text('Food 40%  |  Activities 35%  |  Transport 25%', 300, boxTop + 76, { width: 230 });
-
-  doc.y = boxTop + boxHeight + 20;
-
-  doc.fillColor(FOREST).font('Helvetica-Bold').fontSize(14).text('Your itinerary');
-  doc.moveDown(0.5);
-
-  if (items.length === 0) {
-    doc
-      .font('Helvetica-Oblique')
-      .fontSize(10)
-      .fillColor(MUTED)
-      .text('No places or dishes have been saved to this trip yet.');
-  } else {
-    const byDay = new Map<number, TripItemRow[]>();
-    for (const item of items) {
-      const list = byDay.get(item.dayNumber) ?? [];
-      list.push(item);
-      byDay.set(item.dayNumber, list);
+    if (list.length === 0) {
+      doc.font('Helvetica-Oblique').fontSize(11).fillColor(MUTED).text('Nothing saved yet - a free day.', LEFT + 12, doc.y, { width: WIDTH - 24 });
+      doc.moveDown(0.8);
+      continue;
     }
-
-    for (const day of [...byDay.keys()].sort((a, b) => a - b)) {
-      if (doc.y > 640) doc.addPage();
-      doc.moveDown(0.7);
-      doc.font('Helvetica-Bold').fontSize(12).fillColor(CLAY).text(`Day ${day}`);
-
-      for (const item of byDay.get(day) ?? []) {
-        if (doc.y > 690) doc.addPage();
-        doc.moveDown(0.4);
-        doc
-          .font('Helvetica-Bold')
-          .fontSize(10.5)
-          .fillColor(FOREST)
-          .text(item.itemName ?? 'Removed item');
-        doc
-          .font('Helvetica')
-          .fontSize(8.5)
-          .fillColor(MUTED)
-          .text(item.itemType === 'place' ? 'Place / activity' : 'Local dish');
-
-        if (item.itemType === 'food' && item.khmerName) {
-          if (khmerFont) {
-            doc.moveDown(0.1);
-            doc.font('Khmer').fontSize(13).fillColor(CLAY).text(item.khmerName);
-          }
-          if (item.pronunciation) {
-            doc
-              .font('Helvetica-Oblique')
-              .fontSize(9)
-              .fillColor(MUTED)
-              .text(`Say it: ${item.pronunciation}`);
-          }
-        }
+    for (const item of list) {
+      ensure(62);
+      doc.font('Helvetica-Bold').fontSize(13).fillColor(INK).text(item.itemName ?? 'Removed item', LEFT + 12, doc.y, { width: WIDTH - 24 });
+      doc.font('Helvetica').fontSize(10).fillColor(MUTED).text(item.itemType === 'place' ? 'Place / activity' : 'Local dish');
+      if (item.itemType === 'food') {
+        if (khmerFont && item.khmerName) doc.font('Khmer').fontSize(14).fillColor(CLAY).text(item.khmerName);
+        if (item.pronunciation) doc.font('Helvetica-Oblique').fontSize(10).fillColor(MUTED).text(`Say it: ${item.pronunciation}`);
       }
+      doc.moveDown(0.6);
     }
   }
 
-  if (doc.y > 560) doc.addPage();
-  doc.moveDown(1.2);
-  doc.font('Helvetica-Bold').fontSize(14).fillColor(FOREST).text('Cambodia travel tips');
-  doc.moveDown(0.5);
-
-  const tips = [...TIPS];
-  if (!khmerFont) {
-    tips.push(
-      'Khmer script in this PDF requires a Khmer font on the server. Set PDF_KHMER_FONT_PATH to NotoSansKhmer-Regular.ttf.',
-    );
-  }
-
-  doc.font('Helvetica').fontSize(9.5).fillColor(INK);
-  for (const tip of tips) {
-    doc.text(`-  ${tip}`, { lineGap: 2 });
-    doc.moveDown(0.25);
+  doc.moveDown(0.8);
+  heading('Cambodia travel tips');
+  for (const tip of TIPS) {
+    doc.font('Helvetica').fontSize(11);
+    ensure(doc.heightOfString(tip, { width: WIDTH - 16, lineGap: 3 }) + 8);
+    const top = doc.y;
+    doc.circle(LEFT + 4, top + 5, 2).fill(GOLD);
+    doc.fillColor(INK).text(tip, LEFT + 16, top, { width: WIDTH - 16, lineGap: 3 });
+    doc.moveDown(0.4);
   }
 
   const range = doc.bufferedPageRange();
   for (let i = range.start; i < range.start + range.count; i += 1) {
     doc.switchToPage(i);
-    doc
-      .font('Helvetica')
-      .fontSize(8)
-      .fillColor('#9AA69F')
-      .text(
-        `Srok Khmer Explorer  |  Page ${i + 1} of ${range.count}`,
-        48,
-        800,
-        { width: 499, align: 'center' },
-      );
+    // Text below the bottom margin would otherwise create a blank page.
+    doc.page.margins.bottom = 0;
+    doc.font('Helvetica').fontSize(8).fillColor('#9AA69F').text(
+      `Srok Khmer Explorer  |  Page ${i + 1} of ${range.count}`,
+      LEFT,
+      806,
+      { width: WIDTH, align: 'center', lineBreak: false },
+    );
   }
 
   doc.end();
