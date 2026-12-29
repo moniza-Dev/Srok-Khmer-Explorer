@@ -11,16 +11,6 @@ const CLAY = '#C85A32';
 const MUTED = '#6B7A72';
 const INK = '#3F4F47';
 
-const TIPS = [
-  'Small US dollar notes are used everywhere; riel is given as change under one dollar (4,000 riel = $1).',
-  'Dress modestly at temples - shoulders and knees covered, shoes off before entering shrines.',
-  'Drink bottled or filtered water and skip ice from street stalls if you have a sensitive stomach.',
-  'Agree on tuk-tuk fares before you set off, or use a ride-hailing app for fixed prices.',
-  'Cambodia uses 220V power with type A, C and G plugs; bring a universal adapter.',
-  'Bargain politely at markets - a smile and a light touch go a long way.',
-  'Download offline maps before heading to islands or the northeast; coverage can be patchy.',
-  'Support ethical elephant projects and avoid any venue that offers elephant riding.',
-];
 
 export function streamTripPdf(res: Response, trip: SavedTripRow, items: TripItemRow[]): void {
   const khmerFont =
@@ -111,17 +101,6 @@ export function streamTripPdf(res: Response, trip: SavedTripRow, items: TripItem
       }
       doc.moveDown(0.6);
     }
-  }
-
-  doc.moveDown(0.8);
-  heading('Cambodia travel tips');
-  for (const tip of TIPS) {
-    doc.font('Helvetica').fontSize(11);
-    ensure(doc.heightOfString(tip, { width: WIDTH - 16, lineGap: 3 }) + 8);
-    const top = doc.y;
-    doc.circle(LEFT + 4, top + 5, 2).fill(GOLD);
-    doc.fillColor(INK).text(tip, LEFT + 16, top, { width: WIDTH - 16, lineGap: 3 });
-    doc.moveDown(0.4);
   }
 
   const range = doc.bufferedPageRange();
