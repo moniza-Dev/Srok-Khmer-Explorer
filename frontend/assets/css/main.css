@@ -68,3 +68,20 @@
     @apply text-xs font-semibold uppercase tracking-[0.2em] text-clay-500;
   }
 }
+
+/* Dark mode: recolors the light surfaces and text. */
+html.dark { color-scheme: dark; }
+html.dark body,
+html.dark .bg-cream,
+html.dark .bg-\[\#FAF9F6\] { background-color: #0e1712; color: #e8e4d8; }
+html.dark :is(.bg-white, .bg-white\/70, .bg-white\/80, .bg-white\/95, .card, .input, .btn-outline) { background-color: #17261e; }
+html.dark :is(.bg-forest-50, .bg-forest-50\/60, .bg-forest-50\/70, .bg-forest-100, .bg-forest-100\/70, .bg-amber-50\/30, .bg-amber-50\/80) { background-color: #203428; }
+html.dark :is(.text-forest-900, .text-forest-800, .text-forest-700, .text-\[\#1B4332\], .input, .btn-outline, .section-title) { color: #f0ecdf; }
+html.dark [class*='text-forest-700/'],
+html.dark [class*='text-forest-800/'],
+html.dark :is(.label, .text-stone-500, .text-stone-600) { color: #a9bcb0; }
+html.dark :is(.card, .input, .btn-outline, [class*='border-forest-700'], [class*='border-stone-']) { border-color: rgb(255 255 255 / 0.12); }
+html.dark :is([class*='hover:bg-forest-50'], [class*='hover:bg-forest-700'], [class*='hover:bg-white'], .btn-outline):hover { background-color: #284235; }
+/* Keep dark text on gold, and make selected chips stand out. */
+html.dark :is(.bg-temple-400, .bg-temple-500) { color: #0f2a1f; }
+html.dark .bg-forest-900.text-white { background-color: #d4af37; color: #0f2a1f; }

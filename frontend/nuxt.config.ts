@@ -24,6 +24,13 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      // Apply the saved (or system) theme before the page paints, to avoid a flash.
+      script: [
+        {
+          innerHTML:
+            "try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}",
+        },
+      ],
       htmlAttrs: { lang: 'en' },
       title: 'Srok Khmer Explorer - Cambodia Travel & Local Food Guide',
       meta: [
