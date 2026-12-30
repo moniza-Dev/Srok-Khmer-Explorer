@@ -42,8 +42,8 @@ const toggle = () => {
 .theme-switch {
   position: relative;
   flex-shrink: 0;
-  width: 4rem;
-  height: 2rem;
+  width: 3.25rem;
+  height: 1.75rem;
   border-radius: 9999px;
   background: #323334;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
@@ -55,16 +55,16 @@ const toggle = () => {
   left: 0.1875rem;
   display: grid;
   place-items: center;
-  width: 1.625rem;
-  height: 1.625rem;
+  width: 1.375rem;
+  height: 1.375rem;
   border-radius: 9999px;
   background: #fff;
   color: #111;
   transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease;
 }
-.theme-knob svg { width: 1.125rem; height: 1.125rem; }
+.theme-knob svg { width: 0.95rem; height: 0.95rem; }
 .theme-switch[aria-checked='true'] { background: #fff; }
-.theme-switch[aria-checked='true'] .theme-knob { transform: translateX(2rem); background: #000; color: #fff; }
+.theme-switch[aria-checked='true'] .theme-knob { transform: translateX(1.5rem); background: #000; color: #fff; }
 .theme-switch:focus-visible { outline: 2px solid #d4af37; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .theme-switch, .theme-knob { transition: none; }
