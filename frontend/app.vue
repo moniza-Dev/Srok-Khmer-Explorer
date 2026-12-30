@@ -15,8 +15,6 @@ onMounted(() => {
       </div>
     </Transition>
 
-    <ThemeToggle />
-
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

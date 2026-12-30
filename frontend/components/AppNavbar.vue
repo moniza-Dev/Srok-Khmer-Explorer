@@ -113,6 +113,7 @@ watch(
         </nav>
 
         <div class="flex items-center gap-2">
+          <ThemeToggle />
           <div class="hidden items-center gap-2 sm:flex">
             <template v-if="auth.isLoggedIn">
               <span
