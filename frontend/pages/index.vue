@@ -217,7 +217,7 @@ const { t } = useLocale();
               </p>
             </template>
             <template v-else>
-              <p class="font-display text-2xl font-bold text-forest-800">Nothing matched yet</p>
+              <p class="font-display text-2xl font-bold text-forest-800">{{ t('Nothing matched yet') }}</p>
               <p class="mx-auto mt-2 max-w-md text-sm text-forest-700/60">
                 Try a wider budget tier, a different category, or a simpler place name such as "Kampot".
               </p>
@@ -274,8 +274,7 @@ const { t } = useLocale();
           <div>
             <h2 class="section-title mt-3">{{ t('Where will you start?') }}</h2>
             <p class="mt-3 max-w-xl text-sm leading-6 text-forest-800/70">
-              Temple country, river towns, island beaches and misty highlands - every province
-              includes a curated map, budget tiers and local food.
+              {{ t('Temple country, river towns, island beaches and misty highlands - every province includes a curated map, budget tiers and local food.') }}
             </p>
           </div>
           <NuxtLink to="/#map" class="btn-outline !py-2 text-xs">{{ t('View them on the map') }}</NuxtLink>
@@ -340,14 +339,12 @@ const { t } = useLocale();
           <div class="max-w-2xl">
             <h2 class="section-title mt-3">{{ t('Tell us your budget. We will shape the trip.') }}</h2>
             <p class="mt-4 text-sm leading-7 text-forest-800/70">
-              Enter a total budget and trip length. We calculate a daily USD and riel allowance,
-              classify your travel style, split the money 40/35/25 and pull real places, activities
-              and dishes that fit.
+              {{ t('Enter a total budget and trip length. We calculate a daily USD and riel allowance, classify your travel style, split the money 40/35/25 and pull real places, activities and dishes that fit.') }}
             </p>
             <ul class="mt-5 space-y-2 text-sm text-forest-700/70">
-              <li class="flex gap-2"><span class="text-clay-500">-</span> Hotel reserve handled per tier</li>
-              <li class="flex gap-2"><span class="text-clay-500">-</span> 1 USD = 4,000 KHR at a glance</li>
-              <li class="flex gap-2"><span class="text-clay-500">-</span> Save the plan, export it as a PDF</li>
+              <li class="flex gap-2"><span class="text-clay-500">-</span> {{ t('Hotel reserve handled per tier') }}</li>
+              <li class="flex gap-2"><span class="text-clay-500">-</span> {{ t('1 USD = 4,000 KHR at a glance') }}</li>
+              <li class="flex gap-2"><span class="text-clay-500">-</span> {{ t('Save the plan, export it as a PDF') }}</li>
             </ul>
           </div>
 
@@ -365,11 +362,10 @@ const { t } = useLocale();
             <div>
               <p class="eyebrow !text-temple-300">{{ t('Eat like a local') }}</p>
               <h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">
-                "ឆ្ងាញ់ណាស់" means delicious. Use it a lot.
+                "ឆ្ងាញ់ណាស់" {{ t('means delicious. Use it a lot.') }}
               </h2>
               <p class="mt-4 max-w-xl text-sm leading-7 text-cream/70">
-                Open the show-to-vendor phrasebook for Khmer script, English and a pronunciation
-                guide - no spicy, no MSG, one more plate, the bill, and the polite basics.
+                {{ t('Open the show-to-vendor phrasebook for Khmer script, English and a pronunciation guide - no spicy, no MSG, one more plate, the bill, and the polite basics.') }}
               </p>
               <div class="mt-6 flex flex-wrap gap-3">
                 <button type="button" class="btn-gold" @click="openPhrasebook">{{ t('Open the phrasebook') }}</button>

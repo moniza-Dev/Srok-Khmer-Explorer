@@ -11,6 +11,7 @@ const social = {
 }
 const { openPhrasebook } = usePhrasebook();
 const year = new Date().getFullYear();
+const { t } = useLocale();
 </script>
 
 <template>
@@ -19,33 +20,33 @@ const year = new Date().getFullYear();
       <div class="col-span-2 flex flex-col items-center md:col-span-3 xl:col-span-1">
         <AppLogo size="lg" />
         <p class="mt-4 max-w-xs text-center text-sm leading-6 text-cream/55 [text-wrap:balance]">
-          Discover places, local food and activities across Cambodia, planned around your budget.
+          {{ t('Discover places, local food and activities across Cambodia, planned around your budget.') }}
         </p>
       </div>
 
       <div>
-        <h3 class="text-base font-semibold text-white">Explore</h3>
+        <h3 class="text-base font-semibold text-white">{{ t('Explore') }}</h3>
         <ul class="mt-5 space-y-3 text-sm text-cream/55">
-          <li><NuxtLink to="/" class="transition-colors hover:text-amber-300">Home</NuxtLink></li>
-          <li><NuxtLink to="/#map" class="transition-colors hover:text-amber-300">Interactive map</NuxtLink></li>
-          <li><NuxtLink to="/#provinces" class="transition-colors hover:text-amber-300">Featured provinces</NuxtLink></li>
-          <li><NuxtLink to="/#food" class="transition-colors hover:text-amber-300">Local food guide</NuxtLink></li>
-          <li><button type="button" class="text-left transition-colors hover:text-amber-300" @click="openPhrasebook">Khmer phrasebook</button></li>
+          <li><NuxtLink to="/" class="transition-colors hover:text-amber-300">{{ t('Home') }}</NuxtLink></li>
+          <li><NuxtLink to="/#map" class="transition-colors hover:text-amber-300">{{ t('Interactive map') }}</NuxtLink></li>
+          <li><NuxtLink to="/#provinces" class="transition-colors hover:text-amber-300">{{ t('Featured provinces') }}</NuxtLink></li>
+          <li><NuxtLink to="/#food" class="transition-colors hover:text-amber-300">{{ t('Local food guide') }}</NuxtLink></li>
+          <li><button type="button" class="text-left transition-colors hover:text-amber-300" @click="openPhrasebook">{{ t('Khmer phrasebook') }}</button></li>
         </ul>
       </div>
 
       <div>
-        <h3 class="text-base font-semibold text-white">Plan</h3>
+        <h3 class="text-base font-semibold text-white">{{ t('Plan') }}</h3>
         <ul class="mt-5 space-y-3 text-sm text-cream/55">
-          <li><NuxtLink to="/budget-planner" class="transition-colors hover:text-amber-300">Trip budget planner</NuxtLink></li>
-          <li><NuxtLink to="/my-trips" class="transition-colors hover:text-amber-300">My trips &amp; offline PDF</NuxtLink></li>
-          <li><NuxtLink to="/safety" class="transition-colors hover:text-amber-300">Travel safety &amp; emergency</NuxtLink></li>
-          <li><NuxtLink to="/login" class="transition-colors hover:text-amber-300">Log in</NuxtLink> / <NuxtLink to="/register" class="transition-colors hover:text-amber-300">Create an account</NuxtLink></li>
+          <li><NuxtLink to="/budget-planner" class="transition-colors hover:text-amber-300">{{ t('Trip budget planner') }}</NuxtLink></li>
+          <li><NuxtLink to="/my-trips" class="transition-colors hover:text-amber-300">{{ t('My trips & offline PDF') }}</NuxtLink></li>
+          <li><NuxtLink to="/safety" class="transition-colors hover:text-amber-300">{{ t('Travel safety & emergency') }}</NuxtLink></li>
+          <li><NuxtLink to="/login" class="transition-colors hover:text-amber-300">{{ t('Log in') }}</NuxtLink> / <NuxtLink to="/register" class="transition-colors hover:text-amber-300">{{ t('Create an account') }}</NuxtLink></li>
         </ul>
       </div>
 
       <div>
-        <h3 class="text-base font-semibold text-white">Contact Us</h3>
+        <h3 class="text-base font-semibold text-white">{{ t('Contact Us') }}</h3>
         <ul class="mt-5 space-y-3 text-sm text-cream/55">
           <li class="leading-6">{{ contact.address }}</li>
           <li><a :href="`tel:${contact.phone.replace(/\s/g, '')}`" class="transition-colors hover:text-amber-300">{{ contact.phone }}</a></li>
@@ -54,7 +55,7 @@ const year = new Date().getFullYear();
       </div>
 
       <div>
-        <h3 class="text-base font-semibold text-white">Follow Us</h3>
+        <h3 class="text-base font-semibold text-white">{{ t('Follow Us') }}</h3>
         <div class="-ml-2 mt-4 flex text-white">
           <a :href="social.facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="p-2 transition-colors hover:text-amber-300">
             <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v7h4v-7H17l.5-4h-4V8.8c0-.5.2-.8.5-.8Z" fill="currentColor" /></svg>
@@ -71,8 +72,8 @@ const year = new Date().getFullYear();
 
     <div class="border-t border-white/10">
       <div class="container-page flex flex-col gap-2 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-xs text-cream/45 items-center">
-        <p>© {{ year }} Srok Khmer Explorer. Crafted for slow travel in the Kingdom of Wonder.</p>
-        <p>Prices are indicative. Always confirm locally.</p>
+        <p>© {{ year }} Srok Khmer Explorer. {{ t('Crafted for slow travel in the Kingdom of Wonder.') }}</p>
+        <p>{{ t('Prices are indicative. Always confirm locally.') }}</p>
       </div>
     </div>
   </footer>
