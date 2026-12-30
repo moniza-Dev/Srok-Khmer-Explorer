@@ -255,6 +255,7 @@ async function saveTrip() {
 onMounted(() => {
   if (!restorePlan() && props.autoRun) void calculate();
 });
+const { t } = useLocale();
 </script>
 
 <template>
@@ -262,7 +263,7 @@ onMounted(() => {
     <form class="card p-5 sm:p-6" @submit.prevent="calculate">
       <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-12">
         <div class="md:col-span-4">
-          <label for="budget-total" class="label">Total budget (USD)</label>
+          <label for="budget-total" class="label">{{ t('Total budget (USD)') }}</label>
           <div class="relative">
             <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-forest-700/50">$</span>
             <input id="budget-total" v-model.number="form.totalBudgetUsd" class="input !pl-8" type="number" min="1" step="any" required />
@@ -280,7 +281,7 @@ onMounted(() => {
           </div>
         </div>
         <div class="md:col-span-4">
-          <label for="budget-days" class="label">Days</label>
+          <label for="budget-days" class="label">{{ t('Days') }}</label>
           <input id="budget-days" v-model.number="form.days" class="input" type="number" min="1" max="60" step="1" required />
           <div class="mt-2 flex flex-wrap gap-1.5">
             <button
@@ -291,19 +292,19 @@ onMounted(() => {
               :class="form.days === n ? 'bg-forest-900 text-white' : 'bg-forest-50 text-forest-800'"
               :aria-pressed="form.days === n"
               @click="form.days = n"
-            >{{ n }} days</button>
+            >{{ n }} {{ t('days') }}</button>
           </div>
         </div>
         <div class="md:col-span-4">
-          <label for="budget-province" class="label">Focus province (optional)</label>
+          <label for="budget-province" class="label">{{ t('Focus province (optional)') }}</label>
           <select id="budget-province" v-model="form.provinceSlug" class="input">
-            <option value="">All Cambodia (Best route)</option>
+            <option value="">{{ t('All Cambodia (Best route)') }}</option>
             <option v-for="p in provinces ?? []" :key="p.slug" :value="p.slug">{{ p.name }}</option>
           </select>
           <template v-if="form.provinceSlug && Number(form.days) >= 2">
-            <label for="budget-province-2" class="label mt-3">Second province (optional)</label>
+            <label for="budget-province-2" class="label mt-3">{{ t('Second province (optional)') }}</label>
             <select id="budget-province-2" v-model="form.secondProvinceSlug" class="input">
-              <option value="">None</option>
+              <option value="">{{ t('None') }}</option>
               <option v-for="p in (provinces ?? []).filter((x) => x.slug !== form.provinceSlug)" :key="p.slug" :value="p.slug">{{ p.name }}</option>
             </select>
           </template>
@@ -313,19 +314,18 @@ onMounted(() => {
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
           <label class="flex cursor-pointer items-center gap-3 text-sm font-medium text-forest-700">
             <input v-model="form.includeHotel" type="checkbox" class="h-4 w-4 rounded border-forest-700/30 accent-temple-500" />
-            Include hotel nights
+            {{ t('Include hotel nights') }}
           </label>
           <p v-if="dailyRate" class="text-sm text-forest-700/60" aria-live="polite">
             Est. ${{ Math.round(dailyRate).toLocaleString('en-US') }} / day · {{ Math.round(dailyRate * 4000).toLocaleString('en-US') }} KHR
           </p>
         </div>
         <button type="submit" class="btn-gold" :disabled="loading">
-          {{ loading ? 'Calculating' : 'Calculate trip' }}
+          {{ loading ? t('Calculating') : t('Calculate trip') }}
         </button>
       </div>
       <p class="mt-3 text-xs leading-5 text-forest-700/50">
-        1 USD = 4,000 KHR. When hotel nights are included, a tier-based hotel reserve is subtracted
-        first, then the rest is split 40% food, 35% activities and 25% transport.
+        {{ t('1 USD = 4,000 KHR. When hotel nights are included, a tier-based hotel reserve is subtracted first, then the rest is split 40% food, 35% activities and 25% transport.') }}
       </p>
       <p v-if="errorMsg" class="mt-3 rounded-xl bg-clay-50 px-4 py-3 text-sm text-clay-700">
         {{ errorMsg }}
@@ -339,7 +339,7 @@ onMounted(() => {
         v-if="!compact && result.itinerary?.days?.length"
         class="rounded-2xl border border-temple-200 bg-white p-5 shadow-soft sm:p-6"
       >
-        <h2 class="section-title mt-1">Where you will go</h2>
+        <h2 class="section-title mt-1">{{ t('Where you will go') }}</h2>
         <ol class="mt-4 grid gap-4" :class="glance.length > 1 ? 'md:grid-cols-2' : ''">
           <li v-for="(leg, index) in glance" :key="leg.provinceSlug" class="rounded-2xl bg-forest-50/70 p-5">
             <div class="flex items-start justify-between gap-3">
@@ -354,7 +354,7 @@ onMounted(() => {
 
             <dl class="mt-4 space-y-3 text-sm">
               <div v-if="leg.stay">
-                <dt class="text-xs font-semibold uppercase tracking-wide text-forest-700/60">Where to sleep</dt>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-forest-700/60">{{ t('Where to sleep') }}</dt>
                 <dd class="mt-0.5 font-semibold text-forest-800">
                   {{ leg.stay.title.replace(/^Sleep (at|in) /, '') }}
                   <span v-if="leg.stay.lodgingType" class="badge ml-1 bg-forest-100 text-forest-800">{{ lodgingLabel(leg.stay.lodgingType) }}</span>
@@ -365,18 +365,18 @@ onMounted(() => {
                 </dd>
               </div>
               <div v-if="leg.places.length">
-                <dt class="text-xs font-semibold uppercase tracking-wide text-forest-700/60">Places to go</dt>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-forest-700/60">{{ t('Places to go') }}</dt>
                 <dd class="mt-0.5 text-forest-800">{{ leg.places.join(' · ') }}</dd>
               </div>
               <div v-if="leg.dishes.length">
-                <dt class="text-xs font-semibold uppercase tracking-wide text-forest-700/60">Food to try</dt>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-forest-700/60">{{ t('Food to try') }}</dt>
                 <dd class="mt-0.5 text-forest-800">{{ leg.dishes.join(' · ') }}</dd>
               </div>
             </dl>
           </li>
         </ol>
         <a href="#day-plan" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-clay-600 hover:text-clay-700">
-          See what to do day by day
+          {{ t('See what to do day by day') }}
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
             <path d="M12 5v14M6 13l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -388,7 +388,7 @@ onMounted(() => {
           <div class="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-temple-500/15" />
           <div class="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-white/5" />
           <span class="badge" :class="tierPanelClass">{{ result.tierLabel }}</span>
-          <p class="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-cream/60">Daily budget</p>
+          <p class="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-cream/60">{{ t('Daily budget') }}</p>
           <p class="mt-1 font-display text-5xl font-bold">{{ formatUsd(result.dailyBudgetUsd) }}</p>
           <p class="mt-1 text-sm text-cream/70">≈ {{ formatKhr(result.dailyBudgetKhr) }} per day</p>
 
@@ -398,9 +398,9 @@ onMounted(() => {
               <dd class="mt-0.5 font-semibold">{{ formatUsd(result.totalBudgetUsd) }}</dd>
             </div>
             <div class="rounded-xl bg-white/5 px-3 py-2.5">
-              <dt class="text-cream/50">Hotel reserve</dt>
+              <dt class="text-cream/50">{{ t('Hotel reserve') }}</dt>
               <dd class="mt-0.5 font-semibold">
-                {{ result.includeHotel ? `${formatUsd(result.hotelReserveUsd)} / night` : 'Not included' }}
+                {{ result.includeHotel ? `${formatUsd(result.hotelReserveUsd)} / night` : t('Not included') }}
               </dd>
             </div>
           </dl>
@@ -411,7 +411,7 @@ onMounted(() => {
 
         <div class="card p-6">
           <div class="flex items-baseline justify-between gap-3">
-            <h3 class="font-sans text-lg font-semibold text-forest-800">Daily spending split</h3>
+            <h3 class="font-sans text-lg font-semibold text-forest-800">{{ t('Daily spending split') }}</h3>
             <span class="text-xs text-forest-700/50">of {{ formatUsd(result.spendableDailyUsd) }}</span>
           </div>
           <div class="mt-5 space-y-4">
@@ -441,7 +441,7 @@ onMounted(() => {
       <div v-if="compact" class="grid gap-6 lg:grid-cols-2">
         <section class="card p-6">
           <div class="flex items-baseline justify-between gap-3">
-            <h3 class="font-sans text-lg font-semibold text-forest-800">Places & activities for you</h3>
+            <h3 class="font-sans text-lg font-semibold text-forest-800">{{ t('Places & activities for you') }}</h3>
             <span class="text-[11px] text-forest-700/50">Within {{ formatUsd(result.spendableDailyUsd) }}/day</span>
           </div>
           <ul class="mt-4 divide-y divide-forest-700/10">
@@ -478,7 +478,7 @@ onMounted(() => {
 
         <section class="card p-6">
           <div class="flex items-baseline justify-between gap-3">
-            <h3 class="font-sans text-lg font-semibold text-forest-800">Local dishes to try</h3>
+            <h3 class="font-sans text-lg font-semibold text-forest-800">{{ t('Local dishes to try') }}</h3>
             <span class="text-[11px] text-forest-700/50">Within {{ formatUsd(result.breakdown.food.usd) }}/day food</span>
           </div>
           <ul class="mt-4 divide-y divide-forest-700/10">
@@ -504,8 +504,8 @@ onMounted(() => {
       <section v-if="!compact && result.itinerary?.days?.length" id="day-plan" aria-labelledby="plan-title" class="scroll-mt-24">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p class="eyebrow">Your plan</p>
-            <h2 id="plan-title" class="section-title mt-1">What to do, day by day</h2>
+            <p class="eyebrow">{{ t('Your plan') }}</p>
+            <h2 id="plan-title" class="section-title mt-1">{{ t('What to do, day by day') }}</h2>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <template v-for="(leg, index) in result.itinerary.route" :key="leg.provinceSlug">
@@ -519,13 +519,13 @@ onMounted(() => {
 
         <dl class="mt-4 grid gap-3 sm:grid-cols-3">
           <div class="card px-5 py-4">
-            <dt class="text-xs text-forest-700/60">Estimated trip cost</dt>
+            <dt class="text-xs text-forest-700/60">{{ t('Estimated trip cost') }}</dt>
             <dd class="mt-1 font-display text-2xl font-bold text-forest-800">
               {{ formatUsd(result.itinerary.estimatedTotalUsd) }}
             </dd>
           </div>
           <div class="card px-5 py-4">
-            <dt class="text-xs text-forest-700/60">Your budget</dt>
+            <dt class="text-xs text-forest-700/60">{{ t('Your budget') }}</dt>
             <dd class="mt-1 font-display text-2xl font-bold text-forest-800">{{ formatUsd(result.totalBudgetUsd) }}</dd>
           </div>
           <div class="card px-5 py-4" :class="result.itinerary.overBudget ? 'ring-1 ring-clay-500/40' : ''">
@@ -555,7 +555,7 @@ onMounted(() => {
                   </div>
                 </div>
                 <div class="flex items-center gap-2 text-sm">
-                  <span v-if="day.isTravelDay" class="badge bg-temple-100 text-temple-800">Travel day</span>
+                  <span v-if="day.isTravelDay" class="badge bg-temple-100 text-temple-800">{{ t('Travel day') }}</span>
                   <span class="font-semibold">About {{ formatUsd(day.costs.total) }} today</span>
                 </div>
               </header>
@@ -608,7 +608,7 @@ onMounted(() => {
                       <p class="mt-1 text-sm leading-6 text-forest-800/70">{{ step.detail }}</p>
 
                       <p v-if="step.travel" class="mt-2 text-xs leading-5 text-forest-700/70">
-                        <span class="font-semibold text-forest-800">How to get there:</span>
+                        <span class="font-semibold text-forest-800">{{ t('How to get there:') }}</span>
                         {{ step.travel.mode }} from {{ step.travel.from }}, about {{ step.travel.km }} km
                         <template v-if="step.travel.usd > 0"> (around {{ formatUsd(step.travel.usd) }}).</template>
                         <template v-else> (no cost).</template>
