@@ -111,6 +111,18 @@ const KM: Record<string, string> = {
   'Your budget': 'ថវិការបស់អ្នក',
   'Travel day': 'ថ្ងៃធ្វើដំណើរ',
   'How to get there:': 'របៀបទៅ៖',
+  'Near me': 'នៅជិតខ្ញុំ',
+  'Hide provinces': 'លាក់ខេត្ត',
+  'Opens Google Maps. Results come from Google, so call ahead if you can.': 'បើក Google Maps។ លទ្ធផលមកពី Google ដូច្នេះសូមទូរស័ព្ទសួរមុនបើអាច។',
+  'Practical travel tips': 'គន្លឹះធ្វើដំណើរ',
+  'Getting around': 'ការធ្វើដំណើរក្នុងស្រុក',
+  'Ride apps such as PassApp and Grab show the price before you go, in the cities they cover.': 'កម្មវិធីដូចជា PassApp និង Grab បង្ហាញតម្លៃមុនចេញដំណើរ នៅទីក្រុងដែលមានសេវា។',
+  'Cash & ATMs': 'សាច់ប្រាក់ និង ATM',
+  'Carry clean, untorn US dollar notes. Small change often comes back in riel.': 'កាន់ក្រដាសដុល្លារស្អាត មិនរហែក។ ប្រាក់អាប់តូចៗច្រើនជាប្រាក់រៀល។',
+  'Temple etiquette': 'សុជីវធម៌ក្នុងវត្ត និងប្រាសាទ',
+  'Cover your shoulders and knees, and take off shoes where asked.': 'ស្លៀកពាក់បិទស្មា និងជង្គង់ ហើយដោះស្បែកជើងនៅកន្លែងដែលគេស្នើ។',
+  'SIM & internet': 'ស៊ីមកាត និងអ៊ីនធឺណិត',
+  'Buy a local SIM or eSIM on arrival. Bring your passport to register it.': 'ទិញស៊ីម ឬ eSIM ពេលមកដល់។ យកលិខិតឆ្លងដែនទៅចុះឈ្មោះ។',
 };
 
 export function useLocale() {
