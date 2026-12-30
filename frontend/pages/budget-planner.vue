@@ -97,8 +97,8 @@ useSeoMeta({
             class="flex gap-4 rounded-3xl bg-white px-4 py-4"
           >
             <div>
-              <p class="text-sm font-semibold text-forest-900">{{ step.title }}</p>
-              <p class="mt-1 text-xs leading-5 text-forest-700/70">{{ step.copy }}</p>
+              <p class="step-title text-base font-semibold text-forest-900">{{ step.title }}</p>
+              <p class="mt-1 text-sm leading-6 text-forest-700/70">{{ step.copy }}</p>
             </div>
           </li>
         </ol>

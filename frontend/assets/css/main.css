@@ -101,3 +101,7 @@ html.dark :is(.bg-clay-50, .bg-clay-100) { background-color: #3a241c; }
 html.dark :is(.card, .input, .btn-outline, .bg-white:not(.rounded-full)) { background-color: #223a2d; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
 html.dark .bg-rose-50 { background-color: #33301a; color: #f0c96a; }
 html.dark :is(.bg-rose-50, .bg-rose-100) { background-color: #33301a; color: #f0c96a; }
+/* Descriptions are softer than titles, so the two are easy to tell apart. */
+html.dark [class*='text-forest-700/']:not(.bg-temple-500):not(.btn-gold),
+html.dark [class*='text-forest-800/']:not(.bg-temple-500):not(.btn-gold) { color: #a9bcb0; }
+html.dark p.step-title.step-title.step-title { color: #f0c96a; }
