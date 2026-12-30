@@ -96,7 +96,7 @@ useSeoMeta({
             :key="step.title"
             class="flex gap-4 rounded-3xl bg-white px-4 py-4"
           >
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rose-100 text-lg">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rose-100 text-lg text-[#9a3412]">
               <AppIcon :name="['calculator', 'bed', 'bowl'][index]!" />
             </span>
             <div>
