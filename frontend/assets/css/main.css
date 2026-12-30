@@ -97,3 +97,5 @@ html.dark :is(.bg-cream\/80, .bg-cream\/90, .bg-cream\/95, .bg-white\/90) { back
 /* Light accent panels and labels become dark so their text can be read. */
 html.dark :is(.bg-temple-50, .bg-temple-50\/70, .bg-temple-100) { background-color: #33301a; }
 html.dark :is(.bg-clay-50, .bg-clay-100) { background-color: #3a241c; }
+/* Lift cards off the page background. */
+html.dark :is(.card, .input, .btn-outline, .bg-white:not(.rounded-full)) { background-color: #223a2d; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
