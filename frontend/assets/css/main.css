@@ -105,3 +105,5 @@ html.dark :is(.bg-rose-50, .bg-rose-100) { background-color: #33301a; color: #f0
 html.dark [class*='text-forest-700/']:not(.bg-temple-500):not(.btn-gold),
 html.dark [class*='text-forest-800/']:not(.bg-temple-500):not(.btn-gold) { color: #a9bcb0; }
 html.dark p.step-title.step-title.step-title { color: #f0c96a; }
+/* A brighter green so this label stands out from the card behind it. */
+html.dark .badge.bg-forest-100 { background-color: #3d6b52; color: #fff; }
