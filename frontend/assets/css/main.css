@@ -94,3 +94,6 @@ html.dark .leaflet-popup-content * { color: #0f2a1f; }
 html.dark .bg-\[whitesmoke\] { background-color: #132019; }
 /* Light labels on photos would hide their text, so make them dark. */
 html.dark :is(.bg-cream\/80, .bg-cream\/90, .bg-cream\/95, .bg-white\/90) { background-color: rgb(14 23 18 / 0.85); color: #fff; }
+/* Light accent panels and labels become dark so their text can be read. */
+html.dark :is(.bg-temple-50, .bg-temple-50\/70, .bg-temple-100) { background-color: #33301a; }
+html.dark :is(.bg-clay-50, .bg-clay-100) { background-color: #3a241c; }
