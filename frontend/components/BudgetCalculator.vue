@@ -34,6 +34,7 @@ const form = reactive({
   days: props.initialDays,
   includeHotel: props.initialHotel,
   provinceSlug: props.initialProvince,
+  secondProvinceSlug: '',
 });
 const dailyRate = computed(() => {
   const rate = Number(form.totalBudgetUsd) / Number(form.days);
@@ -154,6 +155,7 @@ async function calculate() {
         days,
         includeHotel: form.includeHotel,
         provinceSlug: form.provinceSlug || undefined,
+        secondProvinceSlug: (form.provinceSlug && form.secondProvinceSlug) || undefined,
       },
     });
     if (!tripName.value) {
@@ -298,6 +300,13 @@ onMounted(() => {
             <option value="">All Cambodia (Best route)</option>
             <option v-for="p in provinces ?? []" :key="p.slug" :value="p.slug">{{ p.name }}</option>
           </select>
+          <template v-if="form.provinceSlug && Number(form.days) >= 2">
+            <label for="budget-province-2" class="label mt-3">Second province (optional)</label>
+            <select id="budget-province-2" v-model="form.secondProvinceSlug" class="input">
+              <option value="">None</option>
+              <option v-for="p in (provinces ?? []).filter((x) => x.slug !== form.provinceSlug)" :key="p.slug" :value="p.slug">{{ p.name }}</option>
+            </select>
+          </template>
         </div>
       </div>
       <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200/80 pt-4">

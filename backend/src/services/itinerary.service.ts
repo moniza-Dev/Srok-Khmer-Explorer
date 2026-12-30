@@ -70,6 +70,7 @@ export interface ItineraryPlan {
 }
 
 export interface ItineraryInput {
+  visitAll?: boolean;
   tier: BudgetTier;
   totalBudgetUsd: number;
   days: number;
@@ -230,6 +231,11 @@ function chooseRoute(input: ItineraryInput): { route: ProvinceGeo[]; transferTie
   const { provinces, places, foods, days, tier, activitiesDailyUsd, transportDailyUsd } = input;
   const usable = provinces.filter((province) => places.some((place) => place.provinceId === province.id));
   if (usable.length === 0) return { route: [], transferTier: tier };
+
+  // Two provinces picked by the traveller are both visited, using the cheapest transport.
+  if (input.visitAll && usable.length === 2 && days >= 2) {
+    return { route: shortestOrder(usable) ?? usable, transferTier: TIER_ORDER[0]! };
+  }
 
   const feeCeiling = Math.max(activitiesDailyUsd * 1.5, 0);
   const scored = usable

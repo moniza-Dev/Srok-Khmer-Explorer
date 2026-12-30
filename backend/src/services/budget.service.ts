@@ -35,6 +35,7 @@ export interface BudgetInput {
   days: number;
   includeHotel: boolean;
   provinceSlug?: string;
+  secondProvinceSlug?: string;
 }
 
 export interface SpendingLine {
@@ -153,6 +154,7 @@ export async function buildRecommendation(input: BudgetInput): Promise<BudgetRec
         .catch(() => query<HotelRow>(HOTEL_SELECT_LEGACY))
         .catch(() => [] as HotelRow[]) : [];
 
+  const chosen = [...new Set([input.provinceSlug, input.secondProvinceSlug].filter(Boolean))] as string[];
   const itinerary = buildItinerary({
     tier,
     totalBudgetUsd: input.totalBudgetUsd,
@@ -163,9 +165,10 @@ export async function buildRecommendation(input: BudgetInput): Promise<BudgetRec
     activitiesDailyUsd: breakdown.activities.usd,
     transportDailyUsd: breakdown.transport.usd,
     // Stay in the chosen province; an unknown slug falls back to all of Cambodia.
-    provinces: provinces.some((p) => p.slug === input.provinceSlug)
-      ? provinces.filter((p) => p.slug === input.provinceSlug)
+    provinces: provinces.some((p) => chosen.includes(p.slug))
+      ? provinces.filter((p) => chosen.includes(p.slug))
       : provinces,
+    visitAll: chosen.length === 2,
     places,
     foods,
     hotels,
