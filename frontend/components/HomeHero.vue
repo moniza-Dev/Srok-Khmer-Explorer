@@ -52,21 +52,21 @@ const provinceOptions = computed(() =>
   CAMBODIA_PROVINCES.map((name) => ({
     value: name as string,
     label: name as string,
-    icon: '📍',
+    icon: 'pin',
     note: hasGuide(name) ? undefined : 'Soon',
   })),
 );
 const categoryOptions = [
-  { value: '', label: 'Anything', icon: '✨' },
-  { value: 'visit', label: 'Places to visit', icon: '🛕' },
-  { value: 'play', label: 'Things to do', icon: '🛶' },
-  { value: 'food', label: 'Local food', icon: '🍜' },
+  { value: '', label: 'Anything', icon: 'sparkle' },
+  { value: 'visit', label: 'Places to visit', icon: 'temple' },
+  { value: 'play', label: 'Things to do', icon: 'boat' },
+  { value: 'food', label: 'Local food', icon: 'bowl' },
 ];
 const budgetOptions = [
-  { value: '', label: 'Any budget', icon: '🌈' },
-  { value: 'budget', label: 'Budget', icon: '🎒' },
-  { value: 'comfort', label: 'Comfort', icon: '🛏️' },
-  { value: 'premium', label: 'Premium', icon: '💎' },
+  { value: '', label: 'Any budget', icon: 'wallet' },
+  { value: 'budget', label: 'Budget', icon: 'backpack' },
+  { value: 'comfort', label: 'Comfort', icon: 'bed' },
+  { value: 'premium', label: 'Premium', icon: 'diamond' },
 ];
 
 // Provinces we have no guide content for yet are tagged in the list.

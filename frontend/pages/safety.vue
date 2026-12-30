@@ -2,24 +2,24 @@
 import { CAMBODIA_PROVINCES } from '~/utils/cambodiaProvinces';
 
 const contacts = [
-  { icon: '👮', km: 'នគរបាល', en: 'Police', number: '117', tel: '117' },
-  { icon: '🚒', km: 'ពន្លត់អគ្គីភ័យ', en: 'Fire', number: '118', tel: '118' },
-  { icon: '🚑', km: 'រថយន្តសង្គ្រោះ', en: 'Ambulance', number: '119', tel: '119' },
-  { icon: '🧳', km: 'នគរបាលទេសចរណ៍', en: 'Tourist Police (Phnom Penh)', number: '012 942 484', tel: '+85512942484' },
+  { icon: 'police', km: 'នគរបាល', en: 'Police', number: '117', tel: '117' },
+  { icon: 'fire', km: 'ពន្លត់អគ្គីភ័យ', en: 'Fire', number: '118', tel: '118' },
+  { icon: 'ambulance', km: 'រថយន្តសង្គ្រោះ', en: 'Ambulance', number: '119', tel: '119' },
+  { icon: 'luggage', km: 'នគរបាលទេសចរណ៍', en: 'Tourist Police (Phnom Penh)', number: '012 942 484', tel: '+85512942484' },
 ];
 
 const tips = [
-  { icon: '💡', km: 'ស្នាក់នៅកន្លែងមានភ្លឺ', en: 'At night, stay in well-lit, busy areas.' },
-  { icon: '🏨', km: 'សុំជំនួយពីកន្លែងស្នាក់នៅ', en: 'Ask your hotel or guesthouse for help and local advice.' },
-  { icon: '🏖️', km: 'ប្រយ័ត្ននៅឆ្នេរ ភ្នំ និងផ្លូវស្ងាត់', en: 'Take care at beaches, in the hills and on quiet roads.' },
+  { icon: 'bulb', km: 'ស្នាក់នៅកន្លែងមានភ្លឺ', en: 'At night, stay in well-lit, busy areas.' },
+  { icon: 'hotel', km: 'សុំជំនួយពីកន្លែងស្នាក់នៅ', en: 'Ask your hotel or guesthouse for help and local advice.' },
+  { icon: 'beach', km: 'ប្រយ័ត្ននៅឆ្នេរ ភ្នំ និងផ្លូវស្ងាត់', en: 'Take care at beaches, in the hills and on quiet roads.' },
 ];
 
 const showAll = ref(false);
 const travelTips = [
-  ['🛺 Getting around', 'Ride apps such as PassApp and Grab show the price before you go, in the cities they cover.'],
-  ['💵 Cash & ATMs', 'Carry clean, untorn US dollar notes. Small change often comes back in riel.'],
-  ['🛕 Temple etiquette', 'Cover your shoulders and knees, and take off shoes where asked.'],
-  ['📱 SIM & internet', 'Buy a local SIM or eSIM on arrival. Bring your passport to register it.'],
+  ['car', 'Getting around', 'Ride apps such as PassApp and Grab show the price before you go, in the cities they cover.'],
+  ['cash', 'Cash & ATMs', 'Carry clean, untorn US dollar notes. Small change often comes back in riel.'],
+  ['temple', 'Temple etiquette', 'Cover your shoulders and knees, and take off shoes where asked.'],
+  ['mobile', 'SIM & internet', 'Buy a local SIM or eSIM on arrival. Bring your passport to register it.'],
 ];
 const mapUrl = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
@@ -31,7 +31,7 @@ useSeoMeta({ title: 'Tourist Safety - Srok Khmer Explorer' });
   <div class="min-h-screen bg-[whitesmoke] py-12">
     <div class="container-page max-w-3xl space-y-10">
       <header class="text-center">
-        <p class="text-4xl" aria-hidden="true">🛡️</p>
+        <p class="text-4xl" aria-hidden="true"><AppIcon name="shield" /></p>
         <h1 class="mt-3 text-3xl font-bold text-forest-900">Stay safe</h1>
         <p class="mt-1 text-forest-700/70" lang="km">សុវត្ថិភាពភ្ញៀវទេសចរ</p>
       </header>
@@ -45,12 +45,12 @@ useSeoMeta({ title: 'Tourist Safety - Srok Khmer Explorer' });
             :href="`tel:${contact.tel}`"
             class="flex items-center gap-4 rounded-3xl bg-white p-4"
           >
-            <span class="grid h-12 w-12 place-items-center rounded-full bg-rose-50 text-2xl" aria-hidden="true">{{ contact.icon }}</span>
+            <span class="grid h-12 w-12 place-items-center rounded-full bg-rose-50 text-2xl text-forest-700" aria-hidden="true"><AppIcon :name="contact.icon" /></span>
             <span class="flex-1">
               <span class="block text-xl font-bold text-forest-900">{{ contact.number }}</span>
               <span class="block text-xs text-forest-700/70">{{ contact.en }} · <span lang="km">{{ contact.km }}</span></span>
             </span>
-            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest-900 text-white" aria-hidden="true">📞</span>
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest-900 text-white" aria-hidden="true"><AppIcon name="phone" /></span>
           </a>
         </div>
       </section>
@@ -59,7 +59,7 @@ useSeoMeta({ title: 'Tourist Safety - Srok Khmer Explorer' });
         <h2 class="font-semibold text-forest-900">Safety tips · <span lang="km">គន្លឹះសុវត្ថិភាព</span></h2>
         <ul class="mt-4 space-y-3">
           <li v-for="tip in tips" :key="tip.en" class="flex items-center gap-4 rounded-3xl bg-white p-4">
-            <span class="text-2xl" aria-hidden="true">{{ tip.icon }}</span>
+            <span class="text-2xl" aria-hidden="true"><AppIcon :name="tip.icon" /></span>
             <span class="text-sm text-forest-900">{{ tip.en }}<span class="block text-forest-700/60" lang="km">{{ tip.km }}</span></span>
           </li>
         </ul>
@@ -68,7 +68,7 @@ useSeoMeta({ title: 'Tourist Safety - Srok Khmer Explorer' });
       <section>
         <h2 class="font-semibold text-forest-900">Find a police station · <span lang="km">ទីតាំងប៉ុស្តិ៍នគរបាល</span></h2>
         <div class="mt-4 flex flex-wrap gap-2">
-          <a :href="mapUrl('police station near me')" target="_blank" rel="noopener" class="rounded-full bg-forest-900 px-5 py-2.5 text-sm font-semibold text-white">📍 Near me</a>
+          <a :href="mapUrl('police station near me')" target="_blank" rel="noopener" class="rounded-full bg-forest-900 px-5 py-2.5 text-sm font-semibold text-white"><AppIcon name="pin" /> Near me</a>
           <button
             type="button"
             class="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-forest-900"
@@ -94,8 +94,8 @@ useSeoMeta({ title: 'Tourist Safety - Srok Khmer Explorer' });
       <section>
         <h2 class="font-semibold text-forest-900">Practical travel tips</h2>
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
-          <div v-for="[title, text] in travelTips" :key="title" class="rounded-3xl bg-white p-4">
-            <p class="font-semibold text-forest-900">{{ title }}</p>
+          <div v-for="[icon, title, text] in travelTips" :key="title" class="rounded-3xl bg-white p-4">
+            <p class="font-semibold text-forest-900"><AppIcon :name="icon" /> {{ title }}</p>
             <p class="mt-1 text-sm text-forest-700/70">{{ text }}</p>
           </div>
         </div>

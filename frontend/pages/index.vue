@@ -229,7 +229,7 @@ useSeoMeta({
     <!-- Map -->
    <section id="map" class="scroll-mt-24 bg-[whitesmoke] py-16">
   <div class="container-page max-w-4xl text-center">
-    <h2 class="section-title">Where to next? 🗺️</h2>
+    <h2 class="section-title">Where to next? <AppIcon name="map" /></h2>
     <p class="mt-3 text-sm text-forest-700/70">Tap a pin to explore a province.</p>
 
     <div class="mt-8 overflow-hidden rounded-3xl bg-white p-2">
@@ -250,7 +250,7 @@ useSeoMeta({
 
     <details class="mt-5">
       <summary class="inline-block cursor-pointer list-none rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-forest-900">
-        📍 Browse all provinces
+        <AppIcon name="pin" /> Browse all provinces
       </summary>
       <div class="mt-4 flex flex-wrap justify-center gap-2">
         <NuxtLink

@@ -158,7 +158,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
             @mouseenter="highlighted = index"
             @click="choose(option.value)"
           >
-            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-forest-50 text-base" aria-hidden="true">{{ option.icon }}</span>
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-forest-50 text-base" aria-hidden="true"><AppIcon :name="option.icon" /></span>
             <span class="min-w-0 flex-1 truncate">{{ option.label }}</span>
             <span v-if="option.note" class="shrink-0 rounded-full bg-forest-50 px-2 py-0.5 text-[10px] text-forest-700/70">{{ option.note }}</span>
           </li>

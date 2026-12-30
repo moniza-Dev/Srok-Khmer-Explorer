@@ -84,9 +84,9 @@ useSeoMeta({
             then builds a day-by-day plan: where to sleep, where to go, what to eat at every meal, how to get there and what each step costs.
           </p>
           <div class="mt-6 flex flex-wrap items-center gap-2 text-xs">
-            <span class="badge bg-white text-forest-800">💵 1 USD = 4,000 KHR</span>
-            <span class="badge bg-white text-forest-800">🗓️ Day-by-day plan</span>
-            <span class="badge bg-white text-forest-800">📄 PDF-ready trips</span>
+            <span class="badge bg-white text-forest-800"><AppIcon name="cash" /> 1 USD = 4,000 KHR</span>
+            <span class="badge bg-white text-forest-800"><AppIcon name="calendar" /> Day-by-day plan</span>
+            <span class="badge bg-white text-forest-800"><AppIcon name="file" /> PDF-ready trips</span>
           </div>
         </div>
 
@@ -97,7 +97,7 @@ useSeoMeta({
             class="flex gap-4 rounded-3xl bg-white px-4 py-4"
           >
             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rose-100 text-lg">
-              {{ ['🧮', '🛏️', '🍜'][index] }}
+              <AppIcon :name="['calculator', 'bed', 'bowl'][index]!" />
             </span>
             <div>
               <p class="text-sm font-semibold text-forest-900">{{ step.title }}</p>
@@ -139,7 +139,7 @@ useSeoMeta({
           >
             <span v-if="matchedTier === tier.tier" class="badge absolute right-4 top-4 bg-[#D97706] text-white">Matches your budget</span>
             <span class="badge self-start" :class="tierBadgeClasses(tier.tier)">{{ tier.range }}</span>
-            <h3 class="mt-4 font-display text-2xl font-bold text-forest-800">{{ { budget: '🎒', comfort: '🛺', premium: '💎' }[tier.tier] }} {{ tier.label }}</h3>
+            <h3 class="mt-4 font-display text-2xl font-bold text-forest-800"><AppIcon :name="{ budget: 'backpack', comfort: 'car', premium: 'diamond' }[tier.tier]!" /> {{ tier.label }}</h3>
             <p class="mt-1 text-xs font-medium uppercase tracking-wide text-forest-700/40">
               e.g. {{ tier.example }}
             </p>
@@ -149,7 +149,7 @@ useSeoMeta({
 
         <div class="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <div class="card p-6">
-            <h3 class="font-sans text-lg font-semibold text-forest-800">🍰 The 40 / 35 / 25 split</h3>
+            <h3 class="font-sans text-lg font-semibold text-forest-800"><AppIcon name="chart" /> The 40 / 35 / 25 split</h3>
             <div class="mt-4 space-y-3">
               <div>
                 <div class="flex justify-between text-sm font-medium text-forest-800">
@@ -183,7 +183,7 @@ useSeoMeta({
           </div>
 
           <div class="rounded-2xl bg-temple-50 p-6 ring-1 ring-temple-200">
-            <h3 class="font-sans text-lg font-semibold text-temple-900">👛 Carry the right cash</h3>
+            <h3 class="font-sans text-lg font-semibold text-temple-900"><AppIcon name="wallet" /> Carry the right cash</h3>
             <p class="mt-3 text-sm leading-6 text-temple-900/70">
               Cambodia runs on US dollars, with riel used for change below a dollar. Vendors accept
               both at 4,000 KHR to the dollar, so a $12.50 meal is 50,000 riel.
