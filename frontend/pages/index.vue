@@ -23,13 +23,22 @@ const searchRan = ref(false);
 const REGIONS = ['All', 'Northwest', 'Central', 'South Coast', 'Gulf Islands', 'Northeast'];
 const REGION_GROUP: Record<string, string> = { North: 'Northwest', 'Southwest Coast': 'South Coast' };
 const region = ref('All');
+const search = ref('');
 const showAllProvinces = ref(false);
 const inRegion = computed(() =>
   (provinces.value ?? []).filter(
     (p) => region.value === 'All' || (REGION_GROUP[p.region] ?? p.region) === region.value,
   ),
 );
-const shownProvinces = computed(() => (showAllProvinces.value ? inRegion.value : inRegion.value.slice(0, 6)));
+// A search looks through every province, whichever region chip is selected.
+const matches = computed(() => {
+  const term = search.value.trim().toLowerCase();
+  if (!term) return inRegion.value;
+  return (provinces.value ?? []).filter((p) => p.name.toLowerCase().includes(term));
+});
+const shownProvinces = computed(() =>
+  showAllProvinces.value || search.value.trim() ? matches.value : matches.value.slice(0, 6),
+);
 
 const selectedId = ref<number | null>(null);
 const selected = computed(() => provinces.value?.find((p) => p.id === selectedId.value));
@@ -286,16 +295,28 @@ useSeoMeta({
         </div>
 
         <div v-else>
+          <div class="relative mb-4 max-w-sm">
+            <input
+              v-model="search"
+              type="search"
+              class="input !rounded-full !px-5"
+              placeholder="Search for a province..."
+              aria-label="Search provinces by name"
+            />
+          </div>
           <div class="mt-6 flex gap-2 overflow-x-auto pb-1">
             <button
               v-for="name in REGIONS"
               :key="name"
               type="button"
               class="whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold"
-              :class="region === name ? 'bg-forest-900 text-white' : 'bg-white text-forest-800'"
-              @click="region = name; showAllProvinces = false"
+              :class="!search.trim() && region === name ? 'bg-forest-900 text-white' : 'bg-white text-forest-800'"
+              @click="region = name; search = ''; showAllProvinces = false"
             >{{ name }}</button>
           </div>
+          <p v-if="search.trim() && !matches.length" class="mt-8 text-sm text-forest-700/60" role="status">
+            No province matches “{{ search.trim() }}”.
+          </p>
           <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <ProvinceCard
             v-for="province in shownProvinces"
@@ -304,7 +325,7 @@ useSeoMeta({
             :province="province"
           />
           </div>
-          <button v-if="inRegion.length > 6" type="button" class="btn-outline mx-auto mt-8 flex" @click="showAllProvinces = !showAllProvinces">
+          <button v-if="!search.trim() && inRegion.length > 6" type="button" class="btn-outline mx-auto mt-8 flex" @click="showAllProvinces = !showAllProvinces">
             {{ showAllProvinces ? 'Show fewer' : `View all ${inRegion.length} provinces` }}
           </button>
         </div>
