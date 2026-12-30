@@ -107,3 +107,7 @@ html.dark [class*='text-forest-800/']:not(.bg-temple-500):not(.btn-gold) { color
 html.dark p.step-title.step-title.step-title { color: #f0c96a; }
 /* A brighter green so this label stands out from the card behind it. */
 html.dark .badge.bg-forest-100 { background-color: #3d6b52; color: #fff; }
+
+/* Khmer script needs no letter spacing and more line height. */
+html:lang(km) body * { letter-spacing: normal !important; }
+html:lang(km) :is(h1, h1 span, h2) { line-height: 1.5; }

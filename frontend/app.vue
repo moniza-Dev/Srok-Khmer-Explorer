@@ -1,5 +1,7 @@
 <script setup lang="ts">
 const booting = ref(true);
+const { lang } = useLocale();
+useHead({ htmlAttrs: { lang: () => lang.value } });
 
 onMounted(() => {
   // Keep the logo on screen long enough to be seen.

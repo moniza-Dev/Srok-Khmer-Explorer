@@ -182,6 +182,9 @@ onMounted(() => {
 });
 
 onBeforeUnmount(stop);
+const { t } = useLocale();
+const localized = (options: { value: string; label: string; icon: string; note?: string }[]) =>
+  options.map((o) => ({ ...o, label: t(o.label), note: o.note && t(o.note) }));
 </script>
 
 <template>
@@ -239,19 +242,19 @@ onBeforeUnmount(stop);
           class="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wider backdrop-blur"
           :class="index === 0 ? 'bg-temple-300 text-forest-900' : 'bg-white/20'"
         >
-          {{ index === 0 ? 'Now showing' : province.region }}
+          {{ index === 0 ? t('Now showing') : province.region }}
         </span>
         <div class="absolute inset-x-3 bottom-3">
           <p class="text-[13px] font-semibold leading-tight">{{ province.name }}</p>
           <p class="mt-1 text-[11px] text-white/80">
-            Best time <span class="font-semibold text-temple-300">{{ bestTime(province) }}</span>
+            {{ t('Best time') }} <span class="font-semibold text-temple-300">{{ bestTime(province) }}</span>
           </p>
           <div class="mt-2 flex gap-1.5">
             <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-medium backdrop-blur">
-              ★ {{ (province.visitCount ?? 0) + (province.playCount ?? 0) }} sights
+              ★ {{ (province.visitCount ?? 0) + (province.playCount ?? 0) }} {{ t('sights') }}
             </span>
             <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-medium backdrop-blur">
-              {{ province.foodCount ?? 0 }} dishes
+              {{ province.foodCount ?? 0 }} {{ t('dishes') }}
             </span>
           </div>
         </div>
@@ -265,13 +268,13 @@ onBeforeUnmount(stop);
           <h1
             class="font-hero text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl xl:text-[5.5rem]"
           >
-            <span class="block">{{ headline[0] }}</span>
-            <span class="block">{{ headline[1] }}</span>
+            <span class="block">{{ t(headline[0]) }}</span>
+            <span class="block">{{ t(headline[1]) }}</span>
           </h1>
 
           <div v-if="current" class="mt-6 flex items-center gap-4">
             <span class="h-px w-8 bg-white/70" />
-            <p class="text-sm font-medium text-white/90">{{ current.name }}, Cambodia</p>
+            <p class="text-sm font-medium text-white/90">{{ current.name }}, {{ t('Cambodia') }}</p>
           </div>
 
           <NuxtLink
@@ -279,7 +282,7 @@ onBeforeUnmount(stop);
             :to="`/provinces/${current.slug}`"
             class="mt-6 inline-flex rounded-full bg-temple-400 px-6 py-3 text-sm font-semibold text-forest-900 transition hover:bg-white"
           >
-            Explore {{ current.name }} →
+            {{ t('Explore') }} {{ current.name }} →
           </NuxtLink>
         </div>
       </Transition>
@@ -292,9 +295,9 @@ onBeforeUnmount(stop);
         >
           <HeroSelect
             v-model="query"
-            :options="provinceOptions"
-            placeholder="Where to?"
-            label="Choose a province"
+            :options="localized(provinceOptions)"
+            :placeholder="t('Where to?')"
+            :label="t('Choose a province')"
             searchable
             @pick="emit('search')"
           >
@@ -308,9 +311,9 @@ onBeforeUnmount(stop);
 
           <HeroSelect
             v-model="category"
-            :options="categoryOptions"
-            placeholder="Anything"
-            label="What are you looking for?"
+            :options="localized(categoryOptions)"
+            :placeholder="t('Anything')"
+            :label="t('What are you looking for?')"
             @pick="emit('search')"
           >
             <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-forest-700/60" fill="none" stroke="currentColor" stroke-width="2">
@@ -322,9 +325,9 @@ onBeforeUnmount(stop);
 
           <HeroSelect
             v-model="budgetTier"
-            :options="budgetOptions"
-            placeholder="Any budget"
-            label="Budget"
+            :options="localized(budgetOptions)"
+            :placeholder="t('Any budget')"
+            :label="t('Budget')"
             @pick="emit('search')"
           >
             <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-forest-700/60" fill="none" stroke="currentColor" stroke-width="2">
@@ -342,7 +345,7 @@ onBeforeUnmount(stop);
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
             </svg>
-            <span class="sm:hidden">Search</span>
+            <span class="sm:hidden">{{ t('Search') }}</span>
           </button>
         </form>
 

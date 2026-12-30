@@ -127,6 +127,7 @@ useSeoMeta({
   description:
     'Plan a Cambodia trip around your budget: explore Siem Reap, Phnom Penh, Kampot, Koh Rong, Battambang and Mondulkiri, discover local dishes with Khmer script, and export an offline PDF itinerary.',
 });
+const { t } = useLocale();
 </script>
 
 <template>
@@ -145,19 +146,19 @@ useSeoMeta({
       <div class="container-page grid grid-cols-2 gap-6 py-8 text-center sm:grid-cols-4">
         <div>
           <p class="font-display text-3xl font-bold text-forest-800">{{ provinces?.length ?? 6 }}</p>
-          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">Provinces</p>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">{{ t('Provinces') }}</p>
         </div>
         <div>
           <p class="font-display text-3xl font-bold text-forest-800">{{ totalSights || 31 }}</p>
-          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">Sights &amp; activities</p>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">{{ t('Sights & activities') }}</p>
         </div>
         <div>
           <p class="font-display text-3xl font-bold text-forest-800">{{ totalDishes || 15 }}</p>
-          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">Local dishes</p>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">{{ t('Local dishes') }}</p>
         </div>
         <div>
           <p class="font-display text-3xl font-bold text-clay-500">4,000 &#6107;</p>
-          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">KHR = 1 USD</p>
+          <p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-700/55">{{ t('KHR = 1 USD') }}</p>
         </div>
       </div>
     </section>
@@ -169,10 +170,10 @@ useSeoMeta({
           <div>
             <p class="eyebrow">Search</p>
             <h2 class="section-title mt-2">
-              {{ searchPending ? 'Looking around Cambodia...' : `${resultCount} matches` }}
+              {{ searchPending ? t('Looking around Cambodia...') : `${resultCount} ${t('matches')}` }}
             </h2>
           </div>
-          <button type="button" class="btn-outline !py-2 text-xs" @click="clearSearch">Clear search</button>
+          <button type="button" class="btn-outline !py-2 text-xs" @click="clearSearch">{{ t('Clear search') }}</button>
         </div>
 
         <p v-if="searchError" class="mt-6 rounded-2xl bg-clay-50 px-5 py-4 text-sm text-clay-700">
@@ -186,7 +187,7 @@ useSeoMeta({
         <div v-else-if="results" class="mt-8 space-y-10">
           <div v-if="results.places.length > 0">
             <h3 class="text-sm font-semibold uppercase tracking-[0.16em] text-forest-700/60">
-              Places &amp; activities ({{ results.places.length }})
+              {{ t('Places & activities') }} ({{ results.places.length }})
             </h3>
             <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               <PlaceCard v-for="place in results.places" :key="place.id" :place="place" show-province />
@@ -195,7 +196,7 @@ useSeoMeta({
 
           <div v-if="results.foods.length > 0">
             <h3 class="text-sm font-semibold uppercase tracking-[0.16em] text-forest-700/60">
-              Local dishes ({{ results.foods.length }})
+              {{ t('Local dishes') }} ({{ results.foods.length }})
             </h3>
             <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               <FoodCard v-for="food in results.foods" :key="food.id" :food="food" show-province />
@@ -229,8 +230,8 @@ useSeoMeta({
     <!-- Map -->
    <section id="map" class="scroll-mt-24 bg-[whitesmoke] py-16">
   <div class="container-page max-w-4xl text-center">
-    <h2 class="section-title">Where to next? <AppIcon name="map" /></h2>
-    <p class="mt-3 text-sm text-forest-700/70">Tap a pin to explore a province.</p>
+    <h2 class="section-title">{{ t('Where to next?') }} <AppIcon name="map" /></h2>
+    <p class="mt-3 text-sm text-forest-700/70">{{ t('Tap a pin to explore a province.') }}</p>
 
     <div class="mt-8 overflow-hidden rounded-3xl bg-white p-2">
       <div class="relative isolate">
@@ -242,7 +243,7 @@ useSeoMeta({
             <p class="eyebrow">{{ selected.region }}</p>
             <p class="font-semibold text-forest-900">{{ selected.name }}</p>
             <p class="line-clamp-1 text-xs text-forest-700/70">{{ selected.description }}</p>
-            <NuxtLink :to="`/provinces/${selected.slug}`" class="btn-gold mt-2 w-full !py-1.5 text-xs">Explore Province →</NuxtLink>
+            <NuxtLink :to="`/provinces/${selected.slug}`" class="btn-gold mt-2 w-full !py-1.5 text-xs">{{ t('Explore Province') }} →</NuxtLink>
           </div>
         </div>
       </div>
@@ -250,7 +251,7 @@ useSeoMeta({
 
     <details class="mt-5">
       <summary class="inline-block cursor-pointer list-none rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-forest-900">
-        <AppIcon name="pin" /> Browse all provinces
+        <AppIcon name="pin" /> {{ t('Browse all provinces') }}
       </summary>
       <div class="mt-4 flex flex-wrap justify-center gap-2">
         <NuxtLink
@@ -271,13 +272,13 @@ useSeoMeta({
       <div class="container-page">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 class="section-title mt-3">Where will you start?</h2>
+            <h2 class="section-title mt-3">{{ t('Where will you start?') }}</h2>
             <p class="mt-3 max-w-xl text-sm leading-6 text-forest-800/70">
               Temple country, river towns, island beaches and misty highlands - every province
               includes a curated map, budget tiers and local food.
             </p>
           </div>
-          <NuxtLink to="/#map" class="btn-outline !py-2 text-xs">View them on the map</NuxtLink>
+          <NuxtLink to="/#map" class="btn-outline !py-2 text-xs">{{ t('View them on the map') }}</NuxtLink>
         </div>
 
         <div v-if="provincesPending" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -300,7 +301,7 @@ useSeoMeta({
               v-model="search"
               type="search"
               class="input !rounded-full !px-5"
-              placeholder="Search for a province..."
+              :placeholder="t('Search for a province...')"
               aria-label="Search provinces by name"
             />
           </div>
@@ -312,7 +313,7 @@ useSeoMeta({
               class="whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold"
               :class="!search.trim() && region === name ? 'bg-forest-900 text-white' : 'bg-white text-forest-800'"
               @click="region = name; search = ''; showAllProvinces = false"
-            >{{ name }}</button>
+            >{{ t(name) }}</button>
           </div>
           <p v-if="search.trim() && !matches.length" class="mt-8 text-sm text-forest-700/60" role="status">
             No province matches “{{ search.trim() }}”.
@@ -326,7 +327,7 @@ useSeoMeta({
           />
           </div>
           <button v-if="!search.trim() && inRegion.length > 6" type="button" class="btn-outline mx-auto mt-8 flex" @click="showAllProvinces = !showAllProvinces">
-            {{ showAllProvinces ? 'Show fewer' : `View all ${inRegion.length} provinces` }}
+            {{ showAllProvinces ? t('Show fewer') : `${t('View all provinces')} (${inRegion.length})` }}
           </button>
         </div>
       </div>
@@ -337,7 +338,7 @@ useSeoMeta({
       <div class="container-page">
         <div class="space-y-8">
           <div class="max-w-2xl">
-            <h2 class="section-title mt-3">Tell us your budget. We will shape the trip.</h2>
+            <h2 class="section-title mt-3">{{ t('Tell us your budget. We will shape the trip.') }}</h2>
             <p class="mt-4 text-sm leading-7 text-forest-800/70">
               Enter a total budget and trip length. We calculate a daily USD and riel allowance,
               classify your travel style, split the money 40/35/25 and pull real places, activities
@@ -362,7 +363,7 @@ useSeoMeta({
           <div class="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-temple-500/15 blur-2xl" aria-hidden="true" />
           <div class="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
             <div>
-              <p class="eyebrow !text-temple-300">Eat like a local</p>
+              <p class="eyebrow !text-temple-300">{{ t('Eat like a local') }}</p>
               <h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">
                 "ឆ្ងាញ់ណាស់" means delicious. Use it a lot.
               </h2>
@@ -371,9 +372,9 @@ useSeoMeta({
                 guide - no spicy, no MSG, one more plate, the bill, and the polite basics.
               </p>
               <div class="mt-6 flex flex-wrap gap-3">
-                <button type="button" class="btn-gold" @click="openPhrasebook">Open the phrasebook</button>
+                <button type="button" class="btn-gold" @click="openPhrasebook">{{ t('Open the phrasebook') }}</button>
                 <NuxtLink to="/#provinces" class="btn !border !border-white/20 !text-cream hover:!bg-white/10">
-                  Browse must-eat dishes
+                  {{ t('Browse must-eat dishes') }}
                 </NuxtLink>
               </div>
             </div>

@@ -2,6 +2,7 @@
 const auth = useAuthStore();
 const { openPhrasebook } = usePhrasebook();
 const route = useRoute();
+const { lang, t, toggleLang } = useLocale();
 const mobileOpen = ref(false);
 
 // On the homepage the navbar floats over the hero photo.
@@ -81,7 +82,7 @@ watch(
     <div v-show="!(overlay && scrolled)" class="hidden sm:block" :class="topBarClass">
       <div class="container-page flex h-9 items-center justify-between gap-4">
         <p class="text-[11px] opacity-80">
-          Your guide to places to visit, fun activities and local food across Cambodia.
+          {{ t('Your guide to places to visit, fun activities and local food across Cambodia.') }}
         </p>
         <div class="flex items-center gap-5">
           <CurrencyConverter variant="dark" />
@@ -93,7 +94,7 @@ watch(
             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M4 5h16v11H8l-4 3V5z" stroke-linejoin="round" />
             </svg>
-            Khmer phrasebook
+            {{ t('Khmer phrasebook') }}
           </button>
         </div>
       </div>
@@ -104,15 +105,25 @@ watch(
         <AppLogo />
 
         <nav class="hidden items-center gap-7 xl:flex" aria-label="Primary">
-          <NuxtLink to="/#map" :class="linkClass(false)">Map</NuxtLink>
-          <NuxtLink to="/budget-planner" :class="linkClass(isActive('/budget-planner'))">Planner</NuxtLink>
-          <NuxtLink to="/safety" :class="linkClass(isActive('/safety'))">Safety</NuxtLink>
-          <NuxtLink to="/favorites" :class="linkClass(isActive('/favorites'))">Saved</NuxtLink>
-          <NuxtLink to="/my-trips" :class="linkClass(isActive('/my-trips'))">Trips</NuxtLink>
-          <NuxtLink v-if="auth.isAdmin" to="/admin" :class="linkClass(isActive('/admin'))">Admin</NuxtLink>
+          <NuxtLink to="/#map" :class="linkClass(false)">{{ t('Map') }}</NuxtLink>
+          <NuxtLink to="/budget-planner" :class="linkClass(isActive('/budget-planner'))">{{ t('Planner') }}</NuxtLink>
+          <NuxtLink to="/safety" :class="linkClass(isActive('/safety'))">{{ t('Safety') }}</NuxtLink>
+          <NuxtLink to="/favorites" :class="linkClass(isActive('/favorites'))">{{ t('Saved') }}</NuxtLink>
+          <NuxtLink to="/my-trips" :class="linkClass(isActive('/my-trips'))">{{ t('Trips') }}</NuxtLink>
+          <NuxtLink v-if="auth.isAdmin" to="/admin" :class="linkClass(isActive('/admin'))">{{ t('Admin') }}</NuxtLink>
         </nav>
 
         <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="rounded-full border px-3 py-1 text-xs font-semibold transition"
+            :class="logInClass"
+            :lang="lang === 'km' ? 'en' : 'km'"
+            :aria-label="lang === 'km' ? 'Switch to English' : 'ប្ដូរទៅភាសាខ្មែរ'"
+            @click="toggleLang"
+          >
+            {{ lang === 'km' ? 'EN' : 'ខ្មែរ' }}
+          </button>
           <ThemeToggle />
           <div class="hidden items-center gap-2 sm:flex">
             <template v-if="auth.isLoggedIn">
@@ -128,15 +139,15 @@ watch(
                 :class="logInClass"
                 @click="logout"
               >
-                Log out
+                {{ t('Log out') }}
               </button>
             </template>
             <template v-else>
               <NuxtLink to="/login" class="rounded-full px-4 py-1.5 text-xs font-semibold transition" :class="logInClass">
-                Log in
+                {{ t('Log in') }}
               </NuxtLink>
               <NuxtLink to="/register" class="rounded-full px-4 py-1.5 text-xs font-semibold transition" :class="signUpClass">
-                Sign up
+                {{ t('Sign up') }}
               </NuxtLink>
             </template>
           </div>
@@ -162,26 +173,26 @@ watch(
       <Transition name="menu-slide">
         <div v-if="mobileOpen" class="border-t border-forest-700/10 bg-cream xl:hidden">
           <div class="container-page space-y-1 py-4">
-            <NuxtLink to="/" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Home</NuxtLink>
-            <NuxtLink to="/#map" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Interactive Map</NuxtLink>
-            <NuxtLink to="/budget-planner" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Budget Planner</NuxtLink>
+            <NuxtLink to="/" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">{{ t('Home') }}</NuxtLink>
+            <NuxtLink to="/#map" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">{{ t('Interactive Map') }}</NuxtLink>
+            <NuxtLink to="/budget-planner" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">{{ t('Budget Planner') }}</NuxtLink>
             <button type="button" class="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-forest-800 hover:bg-forest-700/5" @click="openPhrasebook">
-              Khmer Phrasebook
+              {{ t('Khmer Phrasebook') }}
             </button>
-            <NuxtLink to="/safety" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Safety</NuxtLink>
-            <NuxtLink to="/favorites" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Saved ♥</NuxtLink>
-            <NuxtLink to="/my-trips" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">My Trips</NuxtLink>
-            <NuxtLink v-if="auth.isAdmin" to="/admin" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">Admin</NuxtLink>
+            <NuxtLink to="/safety" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">{{ t('Safety') }}</NuxtLink>
+            <NuxtLink to="/favorites" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">{{ t('Saved ♥') }}</NuxtLink>
+            <NuxtLink to="/my-trips" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">{{ t('My Trips') }}</NuxtLink>
+            <NuxtLink v-if="auth.isAdmin" to="/admin" class="block rounded-xl px-3 py-2 text-sm font-medium text-forest-800 hover:bg-forest-700/5">{{ t('Admin') }}</NuxtLink>
 
             <div class="mt-3 border-t border-forest-700/10 pt-3">
               <CurrencyConverter />
               <div class="mt-3 flex gap-2">
                 <template v-if="auth.isLoggedIn">
-                  <button type="button" class="btn-outline flex-1 !py-2 text-xs" @click="logout">Log out</button>
+                  <button type="button" class="btn-outline flex-1 !py-2 text-xs" @click="logout">{{ t('Log out') }}</button>
                 </template>
                 <template v-else>
-                  <NuxtLink to="/login" class="btn-outline flex-1 !py-2 text-xs">Log in</NuxtLink>
-                  <NuxtLink to="/register" class="btn-primary flex-1 !py-2 text-xs">Sign up</NuxtLink>
+                  <NuxtLink to="/login" class="btn-outline flex-1 !py-2 text-xs">{{ t('Log in') }}</NuxtLink>
+                  <NuxtLink to="/register" class="btn-primary flex-1 !py-2 text-xs">{{ t('Sign up') }}</NuxtLink>
                 </template>
               </div>
             </div>
