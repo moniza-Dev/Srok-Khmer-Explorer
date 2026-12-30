@@ -85,3 +85,9 @@ html.dark :is([class*='hover:bg-forest-50'], [class*='hover:bg-forest-700'], [cl
 /* Keep dark text on gold, and make selected chips stand out. */
 html.dark :is(.bg-temple-400, .bg-temple-500) { color: #0f2a1f; }
 html.dark .bg-forest-900.text-white { background-color: #d4af37; color: #0f2a1f; }
+/* Every remaining dark text color becomes white, except on gold. */
+html.dark :is([class*='text-forest-'], [class*='text-stone-'], [class*='text-gray-'], .text-black, .text-\[\#1B4332\], h1, h2, h3, h4, dt, dd, label):not(.bg-temple-400, .bg-temple-500, .btn-gold, .text-cream, [class*='text-temple-'], [class*='text-clay-']) { color: #fff; }
+html.dark :is([class*='text-temple-6'], [class*='text-temple-7'], [class*='text-temple-8'], [class*='text-temple-9'], [class*='text-clay-']):not(.bg-temple-400, .bg-temple-500, .btn-gold) { color: #f0c96a; }
+html.dark ::placeholder { color: #b8c7bd; }
+/* Map popups stay white, so their text stays dark. */
+html.dark .leaflet-popup-content * { color: #0f2a1f; }
