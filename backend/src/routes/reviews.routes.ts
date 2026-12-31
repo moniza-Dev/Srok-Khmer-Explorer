@@ -17,6 +17,15 @@ const optionalAuth = (req: Request, res: Response, next: NextFunction) => {
 const PAGE_SIZE = 5;
 const BY_SLUG = 'r.province_id = (SELECT id FROM provinces WHERE slug = :slug)';
 
+// Public: average stars and number of reviews for every reviewed province.
+reviewRoutes.get('/', safe(async (_req, res) => {
+  res.json(await query(
+    `SELECT p.slug AS "slug", ROUND(AVG(r.stars), 1) AS "average", COUNT(*) AS "count"
+     FROM province_reviews r JOIN provinces p ON p.id = r.province_id
+     GROUP BY p.slug`,
+  ));
+}));
+
 reviewRoutes.get('/:slug', optionalAuth, safe(async (req, res) => {
   const slug = req.params.slug;
   const page = Math.max(1, Math.floor(Number(req.query.page)) || 1);
