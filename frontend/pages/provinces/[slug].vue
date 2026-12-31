@@ -100,6 +100,7 @@ const { t } = useLocale();
 
           <div class="mt-6 flex flex-wrap gap-3">
             <NuxtLink :to="`/budget-planner?province=${slug}`" class="btn-gold">Plan a trip here</NuxtLink>
+            <NuxtLink :to="`/reviews/${province.slug}`" class="btn-gold">★ {{ t('Traveller experiences') }}</NuxtLink>
             <button type="button" class="btn !border !border-white/20 !text-cream hover:!bg-white/10" @click="openPhrasebook">
               Khmer food phrasebook
             </button>
@@ -108,10 +109,6 @@ const { t } = useLocale();
       </section>
 
       <!-- Map + quick facts -->
-      <div class="container-page pt-6 text-right">
-        <NuxtLink :to="`/reviews/${province.slug}`" class="btn-gold">★ {{ t('Traveller experiences') }}</NuxtLink>
-      </div>
-
       <section class="container-page -mt-8 relative z-10">
         <div class="card grid gap-2 overflow-hidden p-2 lg:grid-cols-[1.35fr_0.65fr]">
           <CambodiaMap
