@@ -6,6 +6,7 @@ const emit = defineEmits<{ (e: 'select', id: number): void }>();
 const props = withDefaults(
   defineProps<{
     noPopup?: boolean;
+    googleMaps?: boolean;
     markers: MapMarker[];
     center?: [number, number];
     zoom?: number;
@@ -22,6 +23,14 @@ const mapEl = ref<HTMLDivElement | null>(null);
 let leaflet: typeof import('leaflet') | null = null;
 let map: LeafletMap | null = null;
 let markersLayer: LayerGroup | null = null;
+const { t } = useLocale();
+
+// Asks first, then opens the point in Google Maps in a new tab.
+function askGoogleMaps(lat: number, lng: number, name?: string) {
+  const question = t('Open this location in Google Maps?');
+  if (!window.confirm(name ? `${question}\n${name}` : question)) return;
+  window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, '_blank', 'noopener');
+}
 
 const HTML_ESCAPES: Record<string, string> = {
   '&': '&amp;',
@@ -82,7 +91,8 @@ function renderMarkers() {
       )
       .on('click', (event) => {
         emit('select', Number(marker.id));
-        if (props.noPopup) event.target.closePopup();
+        if (props.noPopup || props.googleMaps) event.target.closePopup();
+        if (props.googleMaps) askGoogleMaps(marker.lat, marker.lng, marker.name);
       });
   }
 
@@ -106,6 +116,10 @@ onMounted(async () => {
       attribution: '&copy; OpenStreetMap contributors',
     })
     .addTo(map);
+
+  if (props.googleMaps) {
+    map.on('click', (event) => askGoogleMaps(event.latlng.lat, event.latlng.lng));
+  }
 
   renderMarkers();
 });

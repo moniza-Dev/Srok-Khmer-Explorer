@@ -115,6 +115,7 @@ const { t } = useLocale();
             :markers="mapMarkers"
             :center="mapCenter"
             :zoom="11"
+            google-maps
             height-class="h-[420px]"
           />
           <div class="flex flex-col justify-between rounded-xl bg-forest-50/70 p-5">

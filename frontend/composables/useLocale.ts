@@ -138,6 +138,7 @@ const KM: Record<string, string> = {
   'Something went wrong. Please try again.': 'មានបញ្ហា។ សូមព្យាយាមម្ដងទៀត។',
   Food: 'អាហារ',
   Travel: 'ធ្វើដំណើរ',
+  'Open this location in Google Maps?': 'តើអ្នកចង់បើកទីតាំងនេះក្នុង Google Maps ទេ?',
 };
 
 export function useLocale() {
