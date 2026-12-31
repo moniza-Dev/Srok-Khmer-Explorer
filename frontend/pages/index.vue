@@ -128,6 +128,20 @@ useSeoMeta({
     'Plan a Cambodia trip around your budget: explore Siem Reap, Phnom Penh, Kampot, Koh Rong, Battambang and Mondulkiri, discover local dishes with Khmer script, and export an offline PDF itinerary.',
 });
 const { t } = useLocale();
+
+const phraseGroup = ref<'Food' | 'Travel'>('Food');
+const teaserPhrases = {
+  Food: [
+                                { km: 'សូមមិនហឹរ', en: 'Not spicy, please', ph: 'som min heur' },
+                { km: 'សូមមួយទៀត', en: 'One more, please', ph: 'som muoy tiet' },
+                { km: 'សូមគិតលុយ', en: 'The bill, please', ph: 'som kit luy' },
+  ],
+  Travel: [
+                { km: 'សូមជូនខ្ញុំទៅទីនេះ', en: 'Please take me here', ph: 'soum choun khnhom tov ti nih' },
+                { km: 'សូមឈប់ទីនេះ', en: 'Please stop here', ph: 'soum chhob ti nih' },
+                { km: 'ថ្លៃប៉ុន្មាន?', en: 'How much?', ph: 'thlai ponman?' },
+  ],
+};
 </script>
 
 <template>
@@ -376,11 +390,20 @@ const { t } = useLocale();
             </div>
 
             <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-              <div v-for="phrase in [
-                { km: 'សូមមិនហឹរ', en: 'Not spicy, please', ph: 'som min heur' },
-                { km: 'សូមមួយទៀត', en: 'One more, please', ph: 'som muoy tiet' },
-                { km: 'សូមគិតលុយ', en: 'The bill, please', ph: 'som kit luy' },
-              ]" :key="phrase.km" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+              <div class="flex gap-2">
+                <button
+                  v-for="group in (['Food', 'Travel'] as const)"
+                  :key="group"
+                  type="button"
+                  class="rounded-full border border-white/20 px-4 py-1.5 text-xs font-semibold"
+                  :class="phraseGroup === group ? 'bg-temple-500 text-forest-900' : 'text-cream'"
+                  :aria-pressed="phraseGroup === group"
+                  @click="phraseGroup = group"
+                >
+                  {{ t(group) }}
+                </button>
+              </div>
+              <div v-for="phrase in teaserPhrases[phraseGroup]" :key="phrase.km" class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
                 <p class="font-khmer text-xl text-temple-200">{{ phrase.km }}</p>
                 <p class="mt-1 text-xs font-semibold text-cream/80">{{ phrase.en }}</p>
                 <p class="text-[11px] italic text-cream/45">{{ phrase.ph }}</p>

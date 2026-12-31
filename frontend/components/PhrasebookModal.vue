@@ -3,7 +3,7 @@ interface Phrase {
   en: string;
   km: string;
   phonetic: string;
-  group: 'Food' | 'Essentials';
+  group: 'Food' | 'Travel';
 }
 
 const phrases: Phrase[] = [
@@ -13,16 +13,24 @@ const phrases: Phrase[] = [
   { en: 'No MSG, please.', km: 'សុំមិនដាក់ម្សៅស៊ុប', phonetic: 'som min dak msav soup', group: 'Food' },
   { en: 'I do not eat meat.', km: 'ខ្ញុំមិនហូបសាច់ទេ', phonetic: 'khnyom min houp sach te', group: 'Food' },
   { en: 'Can I have this one?', km: 'សុំមួយនេះ', phonetic: 'som muoy nih', group: 'Food' },
-  { en: 'Hello', km: 'សួស្តី', phonetic: 'sur sdei', group: 'Essentials' },
-  { en: 'Thank you', km: 'អរគុណ', phonetic: 'aw-kun', group: 'Essentials' },
-  { en: 'How much?', km: 'ថ្លៃប៉ុន្មាន?', phonetic: 'thlai ponman?', group: 'Essentials' },
-  { en: 'The bill, please.', km: 'សូមគិតលុយ', phonetic: 'som kit luy', group: 'Essentials' },
-  { en: 'Where is the toilet?', km: 'បង្គន់នៅឯណា?', phonetic: 'bongkon nov ae na?', group: 'Essentials' },
-  { en: 'No ice, please.', km: 'សុំមិនដាក់ទឹកកក', phonetic: 'som min dak teuk kork', group: 'Essentials' },
+  { en: 'Hello', km: 'សួស្តី', phonetic: 'sur sdei', group: 'Travel' },
+  { en: 'Thank you', km: 'អរគុណ', phonetic: 'aw-kun', group: 'Travel' },
+  { en: 'How much?', km: 'ថ្លៃប៉ុន្មាន?', phonetic: 'thlai ponman?', group: 'Travel' },
+  { en: 'The bill, please.', km: 'សូមគិតលុយ', phonetic: 'som kit luy', group: 'Food' },
+  { en: 'Where is the toilet?', km: 'បង្គន់នៅឯណា?', phonetic: 'bongkon nov ae na?', group: 'Travel' },
+  { en: 'No ice, please.', km: 'សុំមិនដាក់ទឹកកក', phonetic: 'som min dak teuk kork', group: 'Food' },
+  { en: 'Please take me here.', km: 'សូមជូនខ្ញុំទៅទីនេះ', phonetic: 'soum choun khnhom tov ti nih', group: 'Travel' },
+  { en: 'Please stop here.', km: 'សូមឈប់ទីនេះ', phonetic: 'soum chhob ti nih', group: 'Travel' },
+  { en: 'How far is it?', km: 'ឆ្ងាយប៉ុន្មាន?', phonetic: 'chhngay ponman?', group: 'Travel' },
+  { en: 'Where is the bus station?', km: 'ស្ថានីយឡានក្រុងនៅឯណា?', phonetic: 'sthani lan krong nov ae na?', group: 'Travel' },
+  { en: 'I am lost.', km: 'ខ្ញុំវង្វេងផ្លូវ', phonetic: 'khnhom vungveng phlov', group: 'Travel' },
+  { en: 'Please help me.', km: 'សូមជួយខ្ញុំផង', phonetic: 'soum chuoy khnhom phong', group: 'Travel' },
 ];
 
 const { open, closePhrasebook } = usePhrasebook();
-const groups: Array<'Food' | 'Essentials'> = ['Food', 'Essentials'];
+const groups = ['Food', 'Travel'] as const;
+const active = ref<(typeof groups)[number]>('Food');
+const { t } = useLocale();
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') closePhrasebook();
@@ -53,7 +61,7 @@ watch(open, (isOpen) => {
           <header class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-forest-700/10 bg-cream/95 px-5 py-4 backdrop-blur sm:px-7">
             <div>
               <p class="eyebrow">Show to vendor</p>
-              <h2 id="phrasebook-title" class="mt-1 text-xl font-bold text-forest-800">Khmer Food Phrasebook</h2>
+              <h2 id="phrasebook-title" class="mt-1 text-xl font-bold text-forest-800">{{ t('Khmer Phrasebook') }}</h2>
               <p class="mt-1 text-xs text-forest-700/60">Point at the Khmer line, smile, and you are understood.</p>
             </div>
             <button
@@ -69,11 +77,22 @@ watch(open, (isOpen) => {
           </header>
 
           <div class="px-5 pb-8 pt-5 sm:px-7">
-            <section v-for="group in groups" :key="group" class="mt-4 first:mt-0">
-              <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-forest-700/50">{{ group }}</h3>
-              <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div class="mb-4 flex gap-2">
+              <button
+                v-for="group in groups"
+                :key="group"
+                type="button"
+                class="rounded-full border border-forest-700/20 px-5 py-2 text-sm font-semibold"
+                :class="active === group ? 'bg-temple-500 text-forest-900' : 'text-forest-700'"
+                :aria-pressed="active === group"
+                @click="active = group"
+              >
+                {{ t(group) }}
+              </button>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
                 <article
-                  v-for="phrase in phrases.filter((item) => item.group === group)"
+                  v-for="phrase in phrases.filter((item) => item.group === active)"
                   :key="phrase.en"
                   class="rounded-2xl border border-forest-700/10 bg-white p-4"
                 >
@@ -82,7 +101,6 @@ watch(open, (isOpen) => {
                   <p class="mt-1 text-xs italic text-forest-700/60">{{ phrase.phonetic }}</p>
                 </article>
               </div>
-            </section>
 
             <p class="mt-6 rounded-xl bg-temple-50 px-4 py-3 text-center text-xs text-temple-800">
               Cambodians appreciate any effort with their language. A smile and "aw-kun" (thank you) go a long way.

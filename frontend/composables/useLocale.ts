@@ -136,6 +136,8 @@ const KM: Record<string, string> = {
   'Previous': 'មុន',
   'Next': 'បន្ទាប់',
   'Something went wrong. Please try again.': 'មានបញ្ហា។ សូមព្យាយាមម្ដងទៀត។',
+  Food: 'អាហារ',
+  Travel: 'ធ្វើដំណើរ',
 };
 
 export function useLocale() {
