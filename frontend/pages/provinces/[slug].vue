@@ -46,6 +46,7 @@ useSeoMeta({
   ogDescription: () => (province.value ? province.value.description.slice(0, 155) : ''),
   ogImage: () => (province.value?.imageUrl ? province.value.imageUrl : undefined),
 });
+const { t } = useLocale();
 </script>
 
 <template>
@@ -107,6 +108,10 @@ useSeoMeta({
       </section>
 
       <!-- Map + quick facts -->
+      <div class="container-page pt-6 text-right">
+        <NuxtLink :to="`/reviews/${province.slug}`" class="btn-gold">★ {{ t('Traveller experiences') }}</NuxtLink>
+      </div>
+
       <section class="container-page -mt-8 relative z-10">
         <div class="card grid gap-2 overflow-hidden p-2 lg:grid-cols-[1.35fr_0.65fr]">
           <CambodiaMap

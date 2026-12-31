@@ -123,6 +123,19 @@ const KM: Record<string, string> = {
   'Cover your shoulders and knees, and take off shoes where asked.': 'ស្លៀកពាក់បិទស្មា និងជង្គង់ ហើយដោះស្បែកជើងនៅកន្លែងដែលគេស្នើ។',
   'SIM & internet': 'ស៊ីមកាត និងអ៊ីនធឺណិត',
   'Buy a local SIM or eSIM on arrival. Bring your passport to register it.': 'ទិញស៊ីម ឬ eSIM ពេលមកដល់។ យកលិខិតឆ្លងដែនទៅចុះឈ្មោះ។',
+  'Traveller experiences': 'បទពិសោធន៍អ្នកដំណើរ',
+  'Back to province': 'ត្រឡប់ទៅខេត្ត',
+  'Your rating': 'ការវាយតម្លៃរបស់អ្នក',
+  'Tell others about your experience...': 'ប្រាប់អ្នកដទៃពីបទពិសោធន៍របស់អ្នក...',
+  'Add a photo (optional)': 'បន្ថែមរូបថត (មិនបង្ខំ)',
+  'Post': 'បង្ហោះ',
+  'Log in to share your experience': 'ចូលគណនីដើម្បីចែករំលែកបទពិសោធន៍',
+  'No experiences yet. Be the first.': 'មិនទាន់មានបទពិសោធន៍ទេ។ ចែករំលែកមុនគេ។',
+  'Helpful': 'មានប្រយោជន៍',
+  'Delete': 'លុប',
+  'Previous': 'មុន',
+  'Next': 'បន្ទាប់',
+  'Something went wrong. Please try again.': 'មានបញ្ហា។ សូមព្យាយាមម្ដងទៀត។',
 };
 
 export function useLocale() {
