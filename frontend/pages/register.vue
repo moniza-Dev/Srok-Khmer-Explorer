@@ -58,24 +58,25 @@ useSeoMeta({
   description: 'Create a free account to save Cambodia itineraries and download PDF trip plans.',
   robots: 'noindex',
 });
+const { t } = useLocale();
 </script>
 
 <template>
   <div class="container-page py-12 sm:py-16">
     <div class="mx-auto grid max-w-5xl overflow-hidden rounded-3xl shadow-soft lg:grid-cols-2">
       <section class="bg-white p-6 sm:p-10">
-        <p class="eyebrow">Join the journey</p>
-        <h1 class="mt-2 font-display text-3xl font-bold text-forest-800">Create your account</h1>
+        <p class="eyebrow">{{ t('Join the journey') }}</p>
+        <h1 class="mt-2 font-display text-3xl font-bold text-forest-800">{{ t('Create your account') }}</h1>
         <p class="mt-2 text-sm leading-6 text-forest-700/60">
-          Already have one?
+          {{ t('Already have one?') }}
           <NuxtLink :to="`/login?redirect=${encodeURIComponent(redirect)}`" class="font-semibold text-clay-600 hover:text-clay-700">
-            Log in
+            {{ t('Log in') }}
           </NuxtLink>
         </p>
 
         <form class="mt-8 space-y-4" @submit.prevent="submit">
           <div>
-            <label for="register-name" class="label">Full name</label>
+            <label for="register-name" class="label">{{ t('Full name') }}</label>
             <input
               id="register-name"
               v-model="name"
@@ -89,7 +90,7 @@ useSeoMeta({
           </div>
 
           <div>
-            <label for="register-email" class="label">Email</label>
+            <label for="register-email" class="label">{{ t('Email') }}</label>
             <input
               id="register-email"
               v-model="email"
@@ -104,28 +105,28 @@ useSeoMeta({
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label for="register-password" class="label">Password</label>
+              <label for="register-password" class="label">{{ t('Password') }}</label>
               <input
                 id="register-password"
                 v-model="password"
                 class="input"
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="new-password"
-                placeholder="At least 8 characters"
+                :placeholder="t('At least 8 characters')"
                 minlength="8"
                 maxlength="72"
                 required
               />
             </div>
             <div>
-              <label for="register-confirm" class="label">Confirm password</label>
+              <label for="register-confirm" class="label">{{ t('Confirm password') }}</label>
               <input
                 id="register-confirm"
                 v-model="confirmPassword"
                 class="input"
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="new-password"
-                placeholder="Repeat password"
+                :placeholder="t('Repeat password')"
                 minlength="8"
                 maxlength="72"
                 required
@@ -139,19 +140,19 @@ useSeoMeta({
               type="checkbox"
               class="h-3.5 w-3.5 rounded border-forest-700/30 accent-temple-500"
             />
-            Show passwords
+            {{ t('Show passwords') }}
           </label>
 
           <p v-if="errorMsg" class="rounded-xl bg-clay-50 px-4 py-3 text-sm text-clay-700">
-            {{ errorMsg }}
+            {{ t(errorMsg) }}
           </p>
 
           <button type="submit" class="btn-gold w-full" :disabled="loading">
-            {{ loading ? 'Creating account…' : 'Create account' }}
+            {{ loading ? t('Creating account…') : t('Create account') }}
           </button>
 
           <p class="text-center text-[11px] leading-5 text-forest-700/40">
-            Free forever. We only store your name, email and a hashed password - no payment details.
+            {{ t('Free forever. We only store your name, email and a hashed password - no payment details.') }}
           </p>
         </form>
       </section>
@@ -166,19 +167,19 @@ useSeoMeta({
         <div class="relative flex h-full flex-col justify-between p-10">
           <AppLogo size="lg" />
           <div>
-            <p class="font-khmer text-2xl text-temple-300">ដំណើរកម្សាន្ត</p>
+            <p class="font-khmer text-2xl text-temple-300">{{ t('Journey') }}</p>
             <h2 class="mt-3 font-display text-3xl font-bold leading-tight">
-              Build a Cambodia plan you can actually afford
+              {{ t('Build a Cambodia plan you can actually afford') }}
             </h2>
             <ul class="mt-5 space-y-2.5 text-sm text-cream/70">
               <li class="flex items-center gap-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> Three places and three dishes per plan
+                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> {{ t('Three places and three dishes per plan') }}
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> 40/35/25 food, activities and transport split
+                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> {{ t('40/35/25 food, activities and transport split') }}
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> USD and KHR side by side
+                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> {{ t('USD and KHR side by side') }}
               </li>
             </ul>
           </div>

@@ -42,6 +42,7 @@ useSeoMeta({
   description: 'Log in to save Cambodia itineraries and export them as PDF.',
   robots: 'noindex',
 });
+const { t } = useLocale();
 </script>
 
 <template>
@@ -57,19 +58,19 @@ useSeoMeta({
         <div class="relative flex h-full flex-col justify-between p-10">
           <AppLogo size="lg" />
           <div>
-            <p class="font-khmer text-2xl text-temple-300">សូមស្វាគមន៍</p>
+            <p class="font-khmer text-2xl text-temple-300">{{ t('Welcome') }}</p>
             <h2 class="mt-3 font-display text-3xl font-bold leading-tight">
-              Pick up your trip where you left off
+              {{ t('Pick up your trip where you left off') }}
             </h2>
             <ul class="mt-5 space-y-2.5 text-sm text-cream/70">
               <li class="flex items-center gap-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> Save budget plans in USD and riel
+                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> {{ t('Save budget plans in USD and riel') }}
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> Keep your place and food picks together
+                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> {{ t('Keep your place and food picks together') }}
               </li>
               <li class="flex items-center gap-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> Export offline-ready PDF itineraries
+                <span class="h-1.5 w-1.5 rounded-full bg-temple-400" /> {{ t('Export offline-ready PDF itineraries') }}
               </li>
             </ul>
           </div>
@@ -77,18 +78,18 @@ useSeoMeta({
       </section>
 
       <section class="bg-white p-6 sm:p-10">
-        <p class="eyebrow">Welcome back</p>
-        <h1 class="mt-2 font-display text-3xl font-bold text-forest-800">Log in</h1>
+        <p class="eyebrow">{{ t('Welcome back') }}</p>
+        <h1 class="mt-2 font-display text-3xl font-bold text-forest-800">{{ t('Log in') }}</h1>
         <p class="mt-2 text-sm leading-6 text-forest-700/60">
-          New here?
+          {{ t('New here?') }}
           <NuxtLink :to="`/register?redirect=${encodeURIComponent(redirect)}`" class="font-semibold text-clay-600 hover:text-clay-700">
-            Create a free account
+            {{ t('Create a free account') }}
           </NuxtLink>
         </p>
 
         <form class="mt-8 space-y-5" @submit.prevent="submit">
           <div>
-            <label for="login-email" class="label">Email</label>
+            <label for="login-email" class="label">{{ t('Email') }}</label>
             <input
               id="login-email"
               v-model="email"
@@ -102,13 +103,13 @@ useSeoMeta({
 
           <div>
             <div class="flex items-baseline justify-between">
-              <label for="login-password" class="label">Password</label>
+              <label for="login-password" class="label">{{ t('Password') }}</label>
               <button
                 type="button"
                 class="text-xs font-medium text-forest-700/60 hover:text-forest-800"
                 @click="showPassword = !showPassword"
               >
-                {{ showPassword ? 'Hide' : 'Show' }}
+                {{ showPassword ? t('Hide') : t('Show') }}
               </button>
             </div>
             <input
@@ -123,17 +124,17 @@ useSeoMeta({
           </div>
 
           <p v-if="errorMsg" class="rounded-xl bg-clay-50 px-4 py-3 text-sm text-clay-700">
-            {{ errorMsg }}
+            {{ t(errorMsg) }}
           </p>
 
           <button type="submit" class="btn-gold w-full" :disabled="loading">
-            {{ loading ? 'Logging in…' : 'Log in' }}
+            {{ loading ? t('Logging in…') : t('Log in') }}
           </button>
         </form>
 
 
         <p class="mt-6 text-center text-xs text-forest-700/40">
-          <NuxtLink to="/" class="hover:text-forest-700">Back to exploring</NuxtLink>
+          <NuxtLink to="/" class="hover:text-forest-700">{{ t('Back to exploring') }}</NuxtLink>
         </p>
       </section>
     </div>

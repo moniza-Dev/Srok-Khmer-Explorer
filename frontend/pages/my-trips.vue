@@ -97,33 +97,33 @@ useSeoMeta({
   description: 'Your saved Cambodia itineraries, budgets and offline PDF exports.',
   robots: 'noindex',
 });
+const { t } = useLocale();
 </script>
 
 <template>
   <div class="container-page py-12 sm:py-16">
     <header class="flex flex-wrap items-end justify-between gap-6">
       <div>
-        <p class="eyebrow">Trip library</p>
-        <h1 class="section-title mt-2">My Trips</h1>
+        <p class="eyebrow">{{ t('Trip library') }}</p>
+        <h1 class="section-title mt-2">{{ t('My Trips') }}</h1>
         <p class="mt-3 max-w-xl text-sm leading-7 text-forest-700/70">
-          Every itinerary you saved from the budget planner lives here. Download a PDF to carry
-          your plan offline - useful when the wifi disappears on the islands.
+          {{ t('Every itinerary you saved from the budget planner lives here. Download a PDF to carry your plan offline - useful when the wifi disappears on the islands.') }}
         </p>
       </div>
-      <NuxtLink to="/budget-planner" class="btn-gold">Plan another trip</NuxtLink>
+      <NuxtLink to="/budget-planner" class="btn-gold">{{ t('Plan another trip') }}</NuxtLink>
     </header>
 
     <div v-if="trips.length > 0" class="mt-8 grid gap-4 sm:grid-cols-3">
       <div class="card px-5 py-4">
-        <p class="text-xs font-semibold uppercase tracking-wide text-forest-700/40">Saved trips</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-forest-700/40">{{ t('Saved trips') }}</p>
         <p class="mt-1 font-display text-3xl font-bold text-forest-800">{{ trips.length }}</p>
       </div>
       <div class="card px-5 py-4">
-        <p class="text-xs font-semibold uppercase tracking-wide text-forest-700/40">Total planned budget</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-forest-700/40">{{ t('Total planned budget') }}</p>
         <p class="mt-1 font-display text-3xl font-bold text-forest-800">{{ formatUsd(totalBudget) }}</p>
       </div>
       <div class="card px-5 py-4">
-        <p class="text-xs font-semibold uppercase tracking-wide text-forest-700/40">In riel</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-forest-700/40">{{ t('In riel') }}</p>
         <p class="mt-1 font-display text-3xl font-bold text-forest-800">{{ formatKhr(totalBudget) }}</p>
       </div>
     </div>
@@ -137,24 +137,23 @@ useSeoMeta({
     </div>
 
     <div v-else-if="error" class="card mt-10 px-6 py-12 text-center">
-      <p class="font-display text-2xl font-bold text-forest-800">We could not load your trips</p>
+      <p class="font-display text-2xl font-bold text-forest-800">{{ t('We could not load your trips') }}</p>
       <p class="mt-2 text-sm leading-6 text-forest-700/60">{{ apiErrorMessage(error) }}</p>
       <p class="mt-1 text-xs text-forest-700/50">
-        If your session expired, log in again and come back.
+        {{ t('If your session expired, log in again and come back.') }}
       </p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">
-        <button type="button" class="btn-outline" @click="refresh()">Try again</button>
-        <NuxtLink to="/login?redirect=/my-trips" class="btn-primary">Log in</NuxtLink>
+        <button type="button" class="btn-outline" @click="refresh()">{{ t('Try again') }}</button>
+        <NuxtLink to="/login?redirect=/my-trips" class="btn-primary">{{ t('Log in') }}</NuxtLink>
       </div>
     </div>
 
     <div v-else-if="trips.length === 0" class="card mt-10 px-6 py-16 text-center">
-      <p class="font-display text-2xl font-bold text-forest-800">No saved trips yet</p>
+      <p class="font-display text-2xl font-bold text-forest-800">{{ t('No saved trips yet') }}</p>
       <p class="mx-auto mt-3 max-w-md text-sm leading-6 text-forest-700/60">
-        Run the budget calculator, review your picks and hit “Save trip &amp; picks”. Your itinerary
-        and PDF will appear here.
+        {{ t('Run the budget calculator, review your picks and hit “Save trip & picks”. Your itinerary and PDF will appear here.') }}
       </p>
-      <NuxtLink to="/budget-planner" class="btn-gold mt-6">Open the budget planner</NuxtLink>
+      <NuxtLink to="/budget-planner" class="btn-gold mt-6">{{ t('Open the budget planner') }}</NuxtLink>
     </div>
 
     <div v-else class="mt-10 space-y-5">
@@ -163,13 +162,13 @@ useSeoMeta({
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="font-display text-2xl font-bold text-forest-800">{{ trip.tripName }}</h2>
-              <span class="badge bg-forest-100 text-forest-800">{{ trip.days }} days</span>
+              <span class="badge bg-forest-100 text-forest-800">{{ trip.days }} {{ t('days') }}</span>
               <span class="badge bg-temple-100 text-temple-800">{{ formatUsd(trip.totalBudgetUsd) }}</span>
-              <span v-if="trip.includeHotel" class="badge bg-clay-100 text-clay-700">Hotel included</span>
+              <span v-if="trip.includeHotel" class="badge bg-clay-100 text-clay-700">{{ t('Hotel included') }}</span>
             </div>
             <p class="mt-2 text-xs text-forest-700/50">
-              Saved {{ formatDate(trip.createdAt) }} · {{ trip.itemCount ?? 0 }} itinerary items ·
-              {{ formatKhr(trip.totalBudgetUsd) }} total
+              {{ t('Saved on') }} {{ formatDate(trip.createdAt) }} · {{ trip.itemCount ?? 0 }} {{ t('itinerary items') }} ·
+              {{ formatKhr(trip.totalBudgetUsd) }} {{ t('total') }}
             </p>
           </div>
 
@@ -180,7 +179,7 @@ useSeoMeta({
               :aria-expanded="expandedId === trip.id"
               @click="toggleTrip(trip)"
             >
-              {{ expandedId === trip.id ? 'Hide itinerary' : 'View itinerary' }}
+              {{ expandedId === trip.id ? t('Hide itinerary') : t('View itinerary') }}
             </button>
             <button
               type="button"
@@ -191,13 +190,13 @@ useSeoMeta({
               <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              {{ downloadingId === trip.id ? 'Preparing PDF…' : 'Download PDF' }}
+              {{ downloadingId === trip.id ? t('Preparing PDF…') : t('Download PDF') }}
             </button>
           </div>
         </div>
 
         <div v-if="expandedId === trip.id" class="border-t border-forest-700/10 bg-forest-50/40 p-5 sm:p-6">
-          <p v-if="itemsLoading === trip.id" class="text-sm text-forest-700/60">Loading itinerary…</p>
+          <p v-if="itemsLoading === trip.id" class="text-sm text-forest-700/60">{{ t('Loading itinerary…') }}</p>
           <p
             v-else-if="itemsError[trip.id]"
             class="rounded-xl bg-clay-50 px-4 py-3 text-sm text-clay-700"
@@ -205,7 +204,7 @@ useSeoMeta({
             {{ itemsError[trip.id] }}
           </p>
           <p v-else-if="(itemsCache[trip.id]?.length ?? 0) === 0" class="text-sm text-forest-700/60">
-            This trip has no items yet. Recommendations are added when you save from the planner.
+            {{ t('This trip has no items yet. Recommendations are added when you save from the planner.') }}
           </p>
           <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <section
@@ -214,7 +213,7 @@ useSeoMeta({
               class="rounded-xl bg-white p-4 ring-1 ring-forest-700/5"
             >
               <h3 class="text-xs font-bold uppercase tracking-[0.15em] text-temple-700">
-                Day {{ group.day }}
+                {{ t('Day') }} {{ group.day }}
               </h3>
               <ul class="mt-3 space-y-3">
                 <li v-for="item in group.items" :key="item.id" class="flex gap-3">
@@ -240,7 +239,7 @@ useSeoMeta({
                       {{ item.pronunciation }}
                     </p>
                     <p class="text-[11px] uppercase tracking-wide text-forest-700/40">
-                      {{ item.itemType === 'place' ? 'Place / activity' : 'Local dish' }}
+                      {{ item.itemType === 'place' ? t('Place / activity') : t('Local dish') }}
                     </p>
                   </div>
                 </li>
