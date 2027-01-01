@@ -29,6 +29,7 @@ watch(
     closeButton.value?.focus();
   },
 );
+const { t } = useLocale();
 </script>
 
 <template>
@@ -63,7 +64,7 @@ watch(
                 <p class="text-sm italic text-white/80">{{ food.pronunciation }}</p>
               </div>
               <span class="shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
-                {{ SPICE_LABELS[food.spiceLevel] }}
+                {{ t(SPICE_LABELS[food.spiceLevel]) }}
               </span>
             </div>
           </header>
@@ -73,7 +74,7 @@ watch(
             <p class="mt-2 text-sm leading-6 text-stone-600">{{ food.description }}</p>
 
             <template v-if="ingredients.length">
-              <h4 class="mt-5 text-xs font-semibold uppercase tracking-wider text-stone-500">Key ingredients</h4>
+              <h4 class="mt-5 text-xs font-semibold uppercase tracking-wider text-stone-500">{{ t('Key ingredients') }}</h4>
               <ul class="mt-2 flex flex-wrap gap-2">
                 <li v-for="item in ingredients" :key="item" class="rounded-full border border-stone-200 bg-white px-3 py-1 text-xs text-[#1B4332]">
                   {{ item }}
@@ -83,9 +84,9 @@ watch(
 
 
             <div class="mt-5 flex items-center justify-between gap-3 border-t border-stone-200/80 pt-4">
-              <p class="text-sm font-bold text-[#1B4332]">{{ formatUsd(food.avgPriceUsd) }} average</p>
+              <p class="text-sm font-bold text-[#1B4332]">{{ formatUsd(food.avgPriceUsd) }} {{ t('average') }}</p>
               <span class="rounded-full bg-[#1B4332]/10 px-3 py-1 text-xs font-semibold text-[#1B4332]">
-                {{ budgetTierLabel(food.budgetTier) }}
+                {{ t(budgetTierLabel(food.budgetTier)) }}
               </span>
             </div>
           </div>

@@ -53,18 +53,18 @@ const { t } = useLocale();
   <div>
     <section v-if="pending" class="container-page py-20">
       <div class="mx-auto max-w-xl text-center">
-        <p class="eyebrow">Loading province</p>
+        <p class="eyebrow">{{ t('Loading province') }}</p>
         <div class="mx-auto mt-4 h-3 w-48 animate-pulse rounded-full bg-forest-100" />
       </div>
     </section>
 
     <section v-else-if="error || !province" class="container-page py-20">
       <div class="card mx-auto max-w-xl px-6 py-12 text-center">
-        <p class="font-display text-2xl font-bold text-forest-800">We could not load that province</p>
+        <p class="font-display text-2xl font-bold text-forest-800">{{ t('We could not load that province') }}</p>
         <p class="mt-2 text-sm leading-6 text-forest-700/60">
-          {{ error ? apiErrorMessage(error) : 'The province does not exist.' }}
+          {{ error ? apiErrorMessage(error) : t('The province does not exist.') }}
         </p>
-        <NuxtLink to="/" class="btn-primary mt-6">Back to the map</NuxtLink>
+        <NuxtLink to="/" class="btn-primary mt-6">{{ t('Back to the map') }}</NuxtLink>
       </div>
     </section>
 
@@ -79,9 +79,9 @@ const { t } = useLocale();
         <div class="absolute inset-0 bg-gradient-to-t from-forest-900 via-forest-900/60 to-forest-900/20" />
         <div class="container-page relative pb-10 pt-16 sm:pb-14 sm:pt-20">
           <nav class="flex items-center gap-2 text-xs text-cream/60" aria-label="Breadcrumb">
-            <NuxtLink to="/" class="hover:text-cream">Home</NuxtLink>
+            <NuxtLink to="/" class="hover:text-cream">{{ t('Home') }}</NuxtLink>
             <span>/</span>
-            <NuxtLink to="/#map" class="hover:text-cream">Provinces</NuxtLink>
+            <NuxtLink to="/#map" class="hover:text-cream">{{ t('Provinces') }}</NuxtLink>
             <span>/</span>
             <span class="text-cream/90">{{ province.name }}</span>
           </nav>
@@ -99,10 +99,10 @@ const { t } = useLocale();
           </p>
 
           <div class="mt-6 flex flex-wrap gap-3">
-            <NuxtLink :to="`/budget-planner?province=${slug}`" class="btn-gold">Plan a trip here</NuxtLink>
+            <NuxtLink :to="`/budget-planner?province=${slug}`" class="btn-gold">{{ t('Plan a trip here') }}</NuxtLink>
             <a href="#reviews" class="btn-gold">★ {{ t('Traveller experiences') }}</a>
             <button type="button" class="btn !border !border-white/20 !text-cream hover:!bg-white/10" @click="openPhrasebook">
-              Khmer food phrasebook
+              {{ t('Khmer food phrasebook') }}
             </button>
           </div>
         </div>
@@ -120,30 +120,30 @@ const { t } = useLocale();
           />
           <div class="flex flex-col justify-between rounded-xl bg-forest-50/70 p-5">
             <div>
-              <p class="eyebrow">At a glance</p>
+              <p class="eyebrow">{{ t('At a glance') }}</p>
               <dl class="mt-4 space-y-3 text-sm">
                 <div class="flex items-baseline justify-between gap-4">
-                  <dt class="text-forest-700/60">Region</dt>
+                  <dt class="text-forest-700/60">{{ t('Region') }}</dt>
                   <dd class="max-w-[60%] text-right font-semibold text-forest-800">{{ province.region }}</dd>
                 </div>
                 <div class="flex items-baseline justify-between gap-4">
-                  <dt class="text-forest-700/60">Best season</dt>
+                  <dt class="text-forest-700/60">{{ t('Best season') }}</dt>
                   <dd class="max-w-[60%] text-right font-semibold text-forest-800">{{ shortSeason(province.bestSeason) }}</dd>
                 </div>
                 <div class="flex items-baseline justify-between gap-4">
-                  <dt class="text-forest-700/60">Coordinates</dt>
+                  <dt class="text-forest-700/60">{{ t('Coordinates') }}</dt>
                   <dd class="max-w-[60%] text-right font-semibold text-forest-800">
                     {{ province.latitude.toFixed(4) }}, {{ province.longitude.toFixed(4) }}
                   </dd>
                 </div>
                 <div class="flex items-baseline justify-between gap-4">
-                  <dt class="text-forest-700/60">Sights &amp; activities</dt>
+                  <dt class="text-forest-700/60">{{ t('Sights & activities') }}</dt>
                   <dd class="max-w-[60%] text-right font-semibold text-forest-800">
                     {{ (data?.placesToVisit.length ?? 0) + (data?.thingsToDo.length ?? 0) }}
                   </dd>
                 </div>
                 <div class="flex items-baseline justify-between gap-4">
-                  <dt class="text-forest-700/60">Local dishes</dt>
+                  <dt class="text-forest-700/60">{{ t('Local dishes') }}</dt>
                   <dd class="max-w-[60%] text-right font-semibold text-forest-800">{{ data?.foods.length ?? 0 }}</dd>
                 </div>
               </dl>
@@ -167,32 +167,32 @@ const { t } = useLocale();
       </section>
 
       <section v-if="data?.foods.length" class="container-page py-12">
-        <h2 class="mb-8 text-center text-2xl font-semibold text-forest-800">Must-eat local food</h2>
+        <h2 class="mb-8 text-center text-2xl font-semibold text-forest-800">{{ t('Must-eat local food') }}</h2>
         <DishGrid :key="slug" :foods="data.foods" />
       </section>
 
       <section class="container-page py-12 sm:py-16">
           <div class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
             <div class="card p-6">
-              <p class="eyebrow">Travel tips</p>
-              <h2 class="mt-2 font-sans text-xl font-semibold text-forest-800">Know before you go</h2>
+              <p class="eyebrow">{{ t('Travel tips') }}</p>
+              <h2 class="mt-2 font-sans text-xl font-semibold text-forest-800">{{ t('Know before you go') }}</h2>
               <p class="prose-tips mt-4 whitespace-pre-line">{{ province.travelTips }}</p>
             </div>
 
             <div class="space-y-4">
               <div class="card p-5">
-                <h3 class="font-sans text-base font-semibold text-forest-800">Best season</h3>
+                <h3 class="font-sans text-base font-semibold text-forest-800">{{ t('Best season') }}</h3>
                 <p class="mt-2 text-sm leading-6 text-forest-700/70">{{ province.bestSeason }}</p>
               </div>
               <div class="card p-5">
-                <h3 class="font-sans text-base font-semibold text-forest-800">Money</h3>
+                <h3 class="font-sans text-base font-semibold text-forest-800">{{ t('Money') }}</h3>
                 <p class="mt-2 text-sm leading-6 text-forest-700/70">
                   US dollars are used everywhere and riel arrives as change under one dollar. Keep
                   the 1 USD = 4,000 KHR rate in mind and carry small notes.
                 </p>
               </div>
               <div class="card p-5">
-                <h3 class="font-sans text-base font-semibold text-forest-800">Respect</h3>
+                <h3 class="font-sans text-base font-semibold text-forest-800">{{ t('Respect') }}</h3>
                 <p class="mt-2 text-sm leading-6 text-forest-700/70">
                   Cover shoulders and knees at temples, remove shoes at shrines and ask before
                   photographing people or monks.
