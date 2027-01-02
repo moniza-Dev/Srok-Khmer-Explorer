@@ -82,7 +82,10 @@ const remove = (review: Review) => run(async () => {
         {{ t('Add a photo (optional)') }}
         <input :key="photo ? 'set' : 'empty'" type="file" accept="image/*" class="mt-1 block text-sm" @change="pickPhoto" />
       </label>
-      <img v-if="photo" :src="photo" alt="" class="h-32 rounded-xl object-cover" />
+      <div v-if="photo">
+        <img :src="photo" alt="" class="h-32 rounded-xl object-cover" />
+        <button type="button" class="mt-1 text-sm font-semibold text-clay-500" @click="photo = ''">✕ {{ t('Remove photo') }}</button>
+      </div>
       <button type="button" class="btn-primary" :disabled="busy || !stars || !body.trim()" @click="submit">{{ t('Post') }}</button>
     </div>
     <NuxtLink v-else to="/login" class="btn-primary">{{ t('Log in to share your experience') }}</NuxtLink>

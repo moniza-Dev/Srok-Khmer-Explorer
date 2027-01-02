@@ -238,6 +238,7 @@ const KM: Record<string, string> = {
   New: 'ថ្មី',
   'Highlights of': 'ចំណុចលេចធ្លោនៃ',
   'View details': 'មើលព័ត៌មានលម្អិត',
+  'Remove photo': 'ដករូបថតចេញ',
 };
 
 export function useLocale() {
