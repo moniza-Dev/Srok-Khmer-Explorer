@@ -59,6 +59,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey);
   clearInterval(timer);
 });
+const { t, lang } = useLocale();
 </script>
 
 <template>
@@ -98,7 +99,7 @@ onBeforeUnmount(() => {
       <div class="mt-6 text-center">
         <p class="text-xl font-semibold text-forest-800">{{ items[active]?.name }}</p>
         <button type="button" class="mt-1 text-sm font-semibold text-temple-800 hover:underline" @click="onCard(active)">
-          View details →
+          {{ t('View details') }} →
         </button>
       </div>
 

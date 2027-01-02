@@ -237,6 +237,7 @@ const KM: Record<string, string> = {
   'Hot': 'ហឹរ',
   New: 'ថ្មី',
   'Highlights of': 'ចំណុចលេចធ្លោនៃ',
+  'View details': 'មើលព័ត៌មានលម្អិត',
 };
 
 export function useLocale() {

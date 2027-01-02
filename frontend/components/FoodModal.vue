@@ -29,7 +29,7 @@ watch(
     closeButton.value?.focus();
   },
 );
-const { t } = useLocale();
+const { t, lang } = useLocale();
 </script>
 
 <template>
@@ -70,14 +70,14 @@ const { t } = useLocale();
           </header>
 
           <div class="p-6">
-            <h3 class="text-2xl font-bold text-[#1B4332]">{{ food.name }}</h3>
-            <p class="mt-2 text-sm leading-6 text-stone-600">{{ food.description }}</p>
+            <h3 class="text-2xl font-bold text-[#1B4332]">{{ lang === 'km' ? food.khmerName : food.name }}</h3>
+            <p class="mt-2 text-sm leading-6 text-stone-600">{{ t(food.description) }}</p>
 
             <template v-if="ingredients.length">
               <h4 class="mt-5 text-xs font-semibold uppercase tracking-wider text-stone-500">{{ t('Key ingredients') }}</h4>
               <ul class="mt-2 flex flex-wrap gap-2">
                 <li v-for="item in ingredients" :key="item" class="rounded-full border border-stone-200 bg-white px-3 py-1 text-xs text-[#1B4332]">
-                  {{ item }}
+                  {{ t(item) }}
                 </li>
               </ul>
             </template>

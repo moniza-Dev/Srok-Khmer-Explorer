@@ -3,6 +3,7 @@ import type { LocalFood } from '~/types';
 
 defineProps<{ foods: LocalFood[] }>();
 const selected = ref<LocalFood | null>(null);
+const { t, lang } = useLocale();
 </script>
 
 <template>
@@ -15,11 +16,11 @@ const selected = ref<LocalFood | null>(null);
         </span>
       </div>
       <div class="flex flex-1 flex-col p-5">
-        <h3 class="text-lg font-semibold text-forest-800">{{ food.name }}</h3>
+        <h3 class="text-lg font-semibold text-forest-800">{{ lang === 'km' ? food.khmerName : food.name }}</h3>
         <p class="font-khmer text-base text-temple-800" lang="km">{{ food.khmerName }}</p>
-        <p class="mt-2 line-clamp-2 text-sm leading-6 text-forest-800/70">{{ food.description }}</p>
+        <p class="mt-2 line-clamp-2 text-sm leading-6 text-forest-800/70">{{ t(food.description) }}</p>
         <button type="button" class="mt-auto self-start pt-4 text-sm font-semibold text-temple-800 hover:underline" @click="selected = food">
-          View details →
+          {{ t('View details') }} →
         </button>
       </div>
     </article>

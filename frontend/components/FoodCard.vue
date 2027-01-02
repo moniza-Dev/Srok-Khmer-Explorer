@@ -2,7 +2,7 @@
 import type { LocalFood } from '~/types';
 
 withDefaults(defineProps<{ food: LocalFood; showProvince?: boolean }>(), { showProvince: false });
-const { t } = useLocale();
+const { t, lang } = useLocale();
 </script>
 
 <template>
@@ -32,7 +32,7 @@ const { t } = useLocale();
 
     <div class="flex flex-1 flex-col p-5">
       <div class="flex items-start justify-between gap-3">
-        <h3 class="font-sans text-lg font-semibold leading-snug text-forest-800">{{ food.name }}</h3>
+        <h3 class="font-sans text-lg font-semibold leading-snug text-forest-800">{{ lang === 'km' ? food.khmerName : food.name }}</h3>
         <span class="badge shrink-0" :class="tierBadgeClasses(food.budgetTier)">
           {{ t(budgetTierLabel(food.budgetTier)) }}
         </span>
@@ -42,10 +42,10 @@ const { t } = useLocale();
         {{ food.provinceName }}
       </p>
 
-      <p class="mt-2 line-clamp-3 text-sm leading-6 text-forest-800/70">{{ food.description }}</p>
+      <p class="mt-2 line-clamp-3 text-sm leading-6 text-forest-800/70">{{ t(food.description) }}</p>
 
       <p class="mt-3 text-xs leading-5 text-forest-700/60">
-        <span class="font-semibold text-forest-700/80">{{ t('Ingredients:') }}</span> {{ food.ingredients }}
+        <span class="font-semibold text-forest-700/80">{{ t('Ingredients:') }}</span> {{ food.ingredients?.split(', ').map(t).join(', ') }}
       </p>
 
       <div class="mt-auto flex items-center justify-between gap-3 pt-4 text-sm">
