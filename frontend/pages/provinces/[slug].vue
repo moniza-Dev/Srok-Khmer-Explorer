@@ -95,7 +95,7 @@ const { t } = useLocale();
             {{ province.name }}
           </h1>
           <p class="mt-4 max-w-2xl text-sm leading-7 text-cream/75 sm:text-base">
-            {{ province.description }}
+            {{ t(province.description) }}
           </p>
 
           <div class="mt-6 flex flex-wrap gap-3">
@@ -176,26 +176,24 @@ const { t } = useLocale();
             <div class="card p-6">
               <p class="eyebrow">{{ t('Travel tips') }}</p>
               <h2 class="mt-2 font-sans text-xl font-semibold text-forest-800">{{ t('Know before you go') }}</h2>
-              <p class="prose-tips mt-4 whitespace-pre-line">{{ province.travelTips }}</p>
+              <p class="prose-tips mt-4 whitespace-pre-line">{{ province.travelTips?.split('\n').map(t).join('\n') }}</p>
             </div>
 
             <div class="space-y-4">
               <div class="card p-5">
                 <h3 class="font-sans text-base font-semibold text-forest-800">{{ t('Best season') }}</h3>
-                <p class="mt-2 text-sm leading-6 text-forest-700/70">{{ province.bestSeason }}</p>
+                <p class="mt-2 text-sm leading-6 text-forest-700/70">{{ t(province.bestSeason) }}</p>
               </div>
               <div class="card p-5">
                 <h3 class="font-sans text-base font-semibold text-forest-800">{{ t('Money') }}</h3>
                 <p class="mt-2 text-sm leading-6 text-forest-700/70">
-                  US dollars are used everywhere and riel arrives as change under one dollar. Keep
-                  the 1 USD = 4,000 KHR rate in mind and carry small notes.
+                  {{ t('US dollars are used everywhere and riel arrives as change under one dollar. Keep the 1 USD = 4,000 KHR rate in mind and carry small notes.') }}
                 </p>
               </div>
               <div class="card p-5">
                 <h3 class="font-sans text-base font-semibold text-forest-800">{{ t('Respect') }}</h3>
                 <p class="mt-2 text-sm leading-6 text-forest-700/70">
-                  Cover shoulders and knees at temples, remove shoes at shrines and ask before
-                  photographing people or monks.
+                  {{ t('Cover shoulders and knees at temples, remove shoes at shrines and ask before photographing people or monks.') }}
                 </p>
               </div>
             </div>

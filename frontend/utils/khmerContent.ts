@@ -169,4 +169,12 @@ export const KM_CONTENT: Record<string, string> = {
   "pepper": "ម្រេច",
   "toasted rice powder": "អង្ករលីងបុក",
   "Pork": "សាច់ជ្រូក",
+  "US dollars are used everywhere and riel arrives as change under one dollar. Keep the 1 USD = 4,000 KHR rate in mind and carry small notes.": "គេប្រើដុល្លារនៅគ្រប់ទីកន្លែង ហើយអាប់ជាប្រាក់រៀលសម្រាប់ចំនួនក្រោមមួយដុល្លារ។ ចងចាំអត្រា ១ ដុល្លារ = ៤,០០០ រៀល ហើយកាន់លុយតូចៗ។",
+  "Cover shoulders and knees at temples, remove shoes at shrines and ask before photographing people or monks.": "ស្លៀកពាក់បិទស្មា និងជង្គង់នៅប្រាសាទ ដោះស្បែកជើងនៅទីសក្ការៈ ហើយសុំអនុញ្ញាតមុនថតរូបមនុស្ស ឬព្រះសង្ឃ។",
+  "November to February - cooler, drier weather for temple exploring.": "ខែវិច្ឆិកា ដល់ខែកុម្ភៈ - អាកាសធាតុត្រជាក់ និងស្ងួត ល្អសម្រាប់ដើរមើលប្រាសាទ។",
+  "\u2022 Poipet is a busy land border with Thailand; cross early in the day and keep your visa ready.": "• ប៉ោយប៉ែតជាច្រកព្រំដែនគោកដ៏មមាញឹកជាមួយថៃ។ ឆ្លងពីព្រឹក ហើយត្រៀមទិដ្ឋាការឱ្យរួច។",
+  "\u2022 Banteay Chhmar lies north of Sisophon; ask your guesthouse to arrange a driver.": "• បន្ទាយឆ្មារនៅខាងជើងស៊ីសុផុន។ សុំឱ្យផ្ទះសំណាក់ជួយរកអ្នកបើកបរ។",
+  "\u2022 Community-based tourism at Banteay Chhmar supports local families, so book homestays ahead.": "• ទេសចរណ៍សហគមន៍នៅបន្ទាយឆ្មារជួយគ្រួសារក្នុងស្រុក ដូច្នេះសូមកក់ផ្ទះស្នាក់ជាមុន។",
+  "\u2022 Bring water and sun protection; the temple site has little shade.": "• យកទឹក និងរបស់ការពារកម្ដៅថ្ងៃ ព្រោះតំបន់ប្រាសាទមានម្លប់តិច។",
+  "Cambodia's gateway to Thailand is also home to the vast, remote temple of Banteay Chhmar, built under Jayavarman VII and known for its carved galleries. Beyond the busy Poipet border, the province rewards slow travellers with village homestays and quiet cycling through rice country.": "ច្រកទ្វារពីកម្ពុជាទៅថៃ ក៏ជាទីតាំងប្រាសាទបន្ទាយឆ្មារដ៏ធំ និងឆ្ងាយដាច់ស្រយាល ដែលកសាងក្នុងរជ្ជកាលព្រះបាទជ័យវរ្ម័នទី៧ ល្បីដោយថែវចម្លាក់។ ក្រៅពីព្រំដែនប៉ោយប៉ែតដ៏អ៊ូអរ ខេត្តនេះមានផ្ទះស្នាក់ក្នុងភូមិ និងការជិះកង់ស្ងប់ស្ងាត់កាត់វាលស្រែ សម្រាប់អ្នកដើរលេងយឺតៗ។",
 };
