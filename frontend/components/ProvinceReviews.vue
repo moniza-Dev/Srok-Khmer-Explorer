@@ -77,7 +77,7 @@ const remove = (review: Review) => run(async () => {
       <div role="group" :aria-label="t('Your rating')">
         <button v-for="n in 5" :key="n" type="button" class="px-1 text-3xl" :class="n <= stars ? 'text-temple-500' : 'text-stone-400'" :aria-label="`${n} / 5`" :aria-pressed="n === stars" @click="stars = n">★</button>
       </div>
-      <textarea v-model="body" class="input" rows="4" maxlength="1000" :placeholder="t('Tell others about your experience...')" />
+      <textarea v-model="body" lang="en" spellcheck="true" class="input" rows="4" maxlength="1000" :placeholder="t('Tell others about your experience...')" />
       <label class="block text-sm">
         {{ t('Add a photo (optional)') }}
         <input :key="photo ? 'set' : 'empty'" type="file" accept="image/*" class="mt-1 block text-sm" @change="pickPhoto" />
@@ -86,6 +86,9 @@ const remove = (review: Review) => run(async () => {
         <img :src="photo" alt="" class="h-32 rounded-xl object-cover" />
         <button type="button" class="mt-1 text-sm font-semibold text-clay-500" @click="photo = ''">✕ {{ t('Remove photo') }}</button>
       </div>
+      <p v-if="!stars || !body.trim()" class="text-sm text-clay-500" aria-live="polite">
+        {{ !stars ? t('Choose a star rating to post.') : t('Write a comment to post.') }}
+      </p>
       <button type="button" class="btn-primary" :disabled="busy || !stars || !body.trim()" @click="submit">{{ t('Post') }}</button>
     </div>
     <NuxtLink v-else to="/login" class="btn-primary">{{ t('Log in to share your experience') }}</NuxtLink>
