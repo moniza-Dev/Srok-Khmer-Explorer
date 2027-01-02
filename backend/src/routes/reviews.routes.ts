@@ -26,19 +26,25 @@ reviewRoutes.get('/', safe(async (_req, res) => {
   ));
 }));
 
-// Must stay above '/:slug', or "reported" would be read as a province.
-reviewRoutes.get('/reported', requireAuth, requireAdmin, safe(async (_req, res) => {
+// These must stay above '/:slug', or "all" and "reported" would be read as provinces.
+const adminList = (where: string, order: string) => safe(async (_req, res) => {
   res.json(await query(
-    `SELECT r.id AS "id", u.name AS "author", p.name AS "province", r.body AS "body", r.photo AS "photo",
+    `SELECT r.id AS "id", u.name AS "author", p.name AS "province", r.stars AS "stars", r.body AS "body",
+            r.photo AS "photo", TO_CHAR(r.created_at, 'YYYY-MM-DD') AS "date",
             (SELECT COUNT(*) FROM review_reports x WHERE x.review_id = r.id) AS "reports"
      FROM province_reviews r
      JOIN users u ON u.id = r.user_id
      JOIN provinces p ON p.id = r.province_id
-     WHERE EXISTS (SELECT 1 FROM review_reports x WHERE x.review_id = r.id)
-     ORDER BY "reports" DESC
-     FETCH FIRST 20 ROWS ONLY`,
+     ${where}
+     ORDER BY ${order}
+     FETCH FIRST 50 ROWS ONLY`,
   ));
-}));
+});
+reviewRoutes.get('/all', requireAuth, requireAdmin, adminList('', 'r.created_at DESC'));
+reviewRoutes.get('/reported', requireAuth, requireAdmin, adminList(
+  'WHERE EXISTS (SELECT 1 FROM review_reports x WHERE x.review_id = r.id)',
+  '"reports" DESC, r.created_at DESC',
+));
 
 reviewRoutes.get('/:slug', optionalAuth, safe(async (req, res) => {
   const slug = req.params.slug;
