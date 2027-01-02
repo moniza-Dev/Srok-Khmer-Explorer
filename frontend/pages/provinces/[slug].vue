@@ -92,7 +92,7 @@ const { t } = useLocale();
           </div>
 
           <h1 class="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight sm:text-5xl">
-            {{ province.name }}
+            {{ t(province.name) }}
           </h1>
           <p class="mt-4 max-w-2xl text-sm leading-7 text-cream/75 sm:text-base">
             {{ t(province.description) }}

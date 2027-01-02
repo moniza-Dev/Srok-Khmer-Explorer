@@ -25,15 +25,15 @@ const review = computed(() => reviewStats.value?.find((row) => row.slug === prop
         img-class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
       />
       <div class="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-900/10 to-transparent" />
-      <span class="badge absolute left-4 top-4 bg-cream/90 text-forest-700">{{ province.region }}</span>
+      <span class="badge absolute left-4 top-4 bg-cream/90 text-forest-700">{{ t(province.region) }}</span>
       <div class="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2">
-        <h3 class="font-display text-xl font-bold text-cream">{{ province.name }}</h3>
+        <h3 class="font-display text-xl font-bold text-cream">{{ t(province.name) }}</h3>
         <span class="text-[11px] font-semibold text-temple-300">{{ province.visitCount ?? 0 }} {{ t('sights') }}</span>
       </div>
     </div>
 
     <div class="p-5">
-      <p class="line-clamp-3 text-sm leading-6 text-forest-800/70">{{ province.description }}</p>
+      <p class="line-clamp-3 text-sm leading-6 text-forest-800/70">{{ t(province.description) }}</p>
       <div class="mt-4 flex items-center justify-between text-xs font-semibold text-forest-700/60">
         <span>{{ province.playCount ?? 0 }} {{ t('activities') }} · {{ province.foodCount ?? 0 }} {{ t('dishes') }}</span>
         <span v-if="review" class="ml-2 font-semibold text-temple-600">★ {{ review.average }} ({{ review.count }})</span>
