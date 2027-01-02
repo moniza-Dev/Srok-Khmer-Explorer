@@ -1,6 +1,6 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { execute, query } from '../config/db';
-import { requireAuth } from '../middleware/auth';
+import { requireAdmin, requireAuth } from '../middleware/auth';
 import { HttpError } from '../utils/httpError';
 
 export const reviewRoutes = Router();
@@ -23,6 +23,20 @@ reviewRoutes.get('/', safe(async (_req, res) => {
     `SELECT p.slug AS "slug", ROUND(AVG(r.stars), 1) AS "average", COUNT(*) AS "count"
      FROM province_reviews r JOIN provinces p ON p.id = r.province_id
      GROUP BY p.slug`,
+  ));
+}));
+
+// Must stay above '/:slug', or "reported" would be read as a province.
+reviewRoutes.get('/reported', requireAuth, requireAdmin, safe(async (_req, res) => {
+  res.json(await query(
+    `SELECT r.id AS "id", u.name AS "author", p.name AS "province", r.body AS "body", r.photo AS "photo",
+            (SELECT COUNT(*) FROM review_reports x WHERE x.review_id = r.id) AS "reports"
+     FROM province_reviews r
+     JOIN users u ON u.id = r.user_id
+     JOIN provinces p ON p.id = r.province_id
+     WHERE EXISTS (SELECT 1 FROM review_reports x WHERE x.review_id = r.id)
+     ORDER BY "reports" DESC
+     FETCH FIRST 20 ROWS ONLY`,
   ));
 }));
 
@@ -91,6 +105,25 @@ reviewRoutes.put('/:id/like', requireAuth, safe(async (req, res) => {
       binds,
     );
   }
+  res.status(204).end();
+}));
+
+reviewRoutes.post('/:id/report', requireAuth, safe(async (req, res) => {
+  try {
+    await execute(
+      'INSERT INTO review_reports (user_id, review_id) SELECT :viewer, id FROM province_reviews WHERE id = :review',
+      { viewer: req.user!.id, review: reviewId(req) },
+    );
+  } catch (error) {
+    // Reporting twice is fine.
+    if ((error as { errorNum?: number }).errorNum !== 1) throw error;
+  }
+  res.status(204).end();
+}));
+
+// Admin keeps a review: clear its reports.
+reviewRoutes.delete('/:id/reports', requireAuth, requireAdmin, safe(async (req, res) => {
+  await execute('DELETE FROM review_reports WHERE review_id = :review', { review: reviewId(req) });
   res.status(204).end();
 }));
 

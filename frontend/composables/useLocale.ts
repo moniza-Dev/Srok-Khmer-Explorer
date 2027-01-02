@@ -241,6 +241,8 @@ const KM: Record<string, string> = {
   'Remove photo': 'ដករូបថតចេញ',
   'Choose a star rating to post.': 'សូមជ្រើសរើសផ្កាយ ដើម្បីបង្ហោះ។',
   'Write a comment to post.': 'សូមសរសេរមតិ ដើម្បីបង្ហោះ។',
+  Report: 'រាយការណ៍',
+  Reported: 'បានរាយការណ៍',
 };
 
 export function useLocale() {

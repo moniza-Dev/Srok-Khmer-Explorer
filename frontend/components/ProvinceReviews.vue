@@ -60,6 +60,12 @@ const like = (review: Review) => run(async () => {
   await api(`/reviews/${review.id}/like`, { method: 'PUT' });
   await load();
 });
+const reported = ref<number[]>([]);
+const report = (review: Review) => run(async () => {
+  if (!auth.token) return navigateTo('/login');
+  await api(`/reviews/${review.id}/report`, { method: 'POST' });
+  reported.value.push(review.id);
+});
 const remove = (review: Review) => run(async () => {
   await api(`/reviews/${review.id}`, { method: 'DELETE' });
   await load();
@@ -107,6 +113,9 @@ const remove = (review: Review) => run(async () => {
       <div class="flex gap-4 text-sm font-semibold">
         <button type="button" :aria-pressed="!!review.liked" :class="review.liked ? 'text-clay-500' : 'text-forest-700'" @click="like(review)">
           {{ review.liked ? '♥' : '♡' }} {{ t('Helpful') }} ({{ review.likes }})
+        </button>
+        <button v-if="!review.mine" type="button" class="text-forest-700/60" :disabled="reported.includes(review.id)" @click="report(review)">
+          {{ reported.includes(review.id) ? t('Reported') : t('Report') }}
         </button>
         <button v-if="review.mine || auth.user?.role === 'admin'" type="button" class="text-forest-700/60" @click="remove(review)">{{ t('Delete') }}</button>
       </div>

@@ -821,5 +821,6 @@ async function removeEntity(kind: EntityKind, id: number, name: string) {
         </ul>
       </section>
     </div>
+    <ReportedReviews />
   </div>
 </template>
