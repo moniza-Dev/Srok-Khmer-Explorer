@@ -44,14 +44,14 @@ const { t } = useLocale();
       </p>
 
       <h4 v-if="horizontal" class="mt-4 text-sm font-semibold text-forest-800">{{ t('About this place') }}</h4>
-      <p class="mt-2 text-sm leading-6 text-forest-800/70" :class="!horizontal && 'line-clamp-3'">{{ place.description }}</p>
+      <p class="mt-2 text-sm leading-6 text-forest-800/70" :class="!horizontal && 'line-clamp-3'">{{ t(place.description) }}</p>
 
       <template v-if="guide">
         <h4 class="mt-5 text-sm font-semibold text-forest-800">{{ t('Why go') }}</h4>
-        <p class="mt-1 text-sm leading-6 text-forest-800/70">{{ guide.why }}</p>
+        <p class="mt-1 text-sm leading-6 text-forest-800/70">{{ t(guide.why) }}</p>
         <h4 class="mt-4 text-sm font-semibold text-forest-800">{{ t('Things to do') }}</h4>
         <ul class="mt-1 list-disc space-y-1 pl-5 text-sm leading-6 text-forest-800/70">
-          <li v-for="item in guide.todo" :key="item">{{ item }}</li>
+          <li v-for="item in guide.todo" :key="item">{{ t(item) }}</li>
         </ul>
       </template>
 

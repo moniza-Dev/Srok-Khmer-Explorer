@@ -3,6 +3,7 @@ const props = defineProps<{ placeId: number }>();
 const { stats, load, myStars, rate } = useEngagement();
 onMounted(load);
 const stat = computed(() => stats.value[props.placeId]);
+const { t } = useLocale();
 </script>
 
 <template>
@@ -18,6 +19,6 @@ const stat = computed(() => stats.value[props.placeId]);
         @click="rate(placeId, n)"
       >★</button>
     </div>
-    <span class="text-xs text-forest-700/60">{{ stat ? `${stat.average} (${stat.count})` : 'New' }}</span>
+    <span class="text-xs text-forest-700/60">{{ stat ? `${stat.average} (${stat.count})` : t('New') }}</span>
   </div>
 </template>

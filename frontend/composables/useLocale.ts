@@ -1,3 +1,5 @@
+import { KM_CONTENT } from '~/utils/khmerContent';
+
 // The English text is the key. Anything without a Khmer entry stays in English.
 const KM: Record<string, string> = {
   // Navbar
@@ -233,11 +235,13 @@ const KM: Record<string, string> = {
   'Mild': 'មិនហឹរខ្លាំង',
   'Medium': 'ហឹរមធ្យម',
   'Hot': 'ហឹរ',
+  New: 'ថ្មី',
+  'Highlights of': 'ចំណុចលេចធ្លោនៃ',
 };
 
 export function useLocale() {
   const lang = useCookie<'en' | 'km'>('lang', { default: () => 'en', maxAge: 60 * 60 * 24 * 365 });
-  const t = (text: string) => (lang.value === 'km' ? (KM[text] ?? text) : text);
+  const t = (text: string) => (lang.value === 'km' ? (KM[text] ?? KM_CONTENT[text] ?? text) : text);
   const toggleLang = () => {
     lang.value = lang.value === 'km' ? 'en' : 'km';
   };
